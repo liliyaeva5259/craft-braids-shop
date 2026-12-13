@@ -1,0 +1,36 @@
+// ===== Shop settings =====
+const CONFIG = {
+  telegram: 'Craft_braids',   // Daria's Telegram username (orders arrive here)
+  whatsapp: '',               // e.g. '84901234567' — digits only, no +
+  instagram: 'craft.braids',
+  paypalEmail: '',            // Daria's PayPal email — when filled, checkout goes to PayPal
+  currency: 'USD',
+  eurRate: 0.94               // only for showing approximate prices in €
+};
+
+// ===== Products =====
+// stock: 'in' = in stock, 'mto' = made to order (weeks: '3–4')
+// text: per language; missing language falls back to English
+const PRODUCTS = [
+  {
+    id: 'forest-fairy',
+    name: 'Forest Fairy Boho Set',
+    price: 300, old: 0, isNew: true,
+    stock: 'in',
+    type: 'DE', pcs: 62, weight: 400, cm: 60, inch: 24,
+    tags: ['de', 'boho', 'braids', 'dreads'],
+    photos: ['ff-1', 'ff-2', 'ff-3', 'ff-4', 'ff-5', 'ff-6', 'ff-7', 'ff-8'],
+    text: {
+      en: { desc: 'A dreamy bohemian set inspired by the Forest Fairy aesthetic. Perfect for creating a whimsical, natural boho look with beautiful texture and volume.',
+            inside: ['Double Ended (DE) mix', 'Braids & dreadlocks', '62 pieces', 'Total weight: 400 g', 'Length: approximately 24 inches (60 cm)', 'Free worldwide shipping included'] },
+      ru: { desc: 'Мечтательный бохо-набор в эстетике «лесной феи». Создаёт сказочный натуральный образ с красивой текстурой и объёмом.',
+            inside: ['Двусторонние пряди (DE), микс', 'Косы и дреды', '62 пряди', 'Общий вес: 400 г', 'Длина: около 60 см (24″)', 'Бесплатная доставка по всему миру'] },
+      fr: { desc: 'Un set bohème inspiré de l’esthétique « fée de la forêt ». Idéal pour un look boho naturel et féerique, avec une belle texture et du volume.',
+            inside: ['Mix double extrémité (DE)', 'Tresses et dreadlocks', '62 pièces', 'Poids total : 400 g', 'Longueur : environ 60 cm (24″)', 'Livraison mondiale offerte'] },
+      de: { desc: 'Ein verträumtes Boho-Set im Stil einer Waldfee. Perfekt für einen verspielten, natürlichen Boho-Look mit schöner Textur und Volumen.',
+            inside: ['Doppelendiger (DE) Mix', 'Zöpfe & Dreadlocks', '62 Stück', 'Gesamtgewicht: 400 g', 'Länge: ca. 60 cm (24″)', 'Kostenloser weltweiter Versand'] },
+      es: { desc: 'Un set bohemio de ensueño inspirado en la estética «hada del bosque». Perfecto para un look boho natural y mágico, con textura y volumen.',
+            inside: ['Mezcla doble punta (DE)', 'Trenzas y dreadlocks', '62 piezas', 'Peso total: 400 g', 'Largo: aprox. 60 cm (24″)', 'Envío mundial gratis'] }
+    }
+  }
+];

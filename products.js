@@ -4,6 +4,7 @@ const CONFIG = {
   whatsapp: '',               // e.g. '84901234567' — digits only, no +
   instagram: 'craft.braids',
   paypalEmail: '',            // Daria's PayPal email — when filled, checkout goes to PayPal
+  tryonUrl: '',              // AI try-on server (Apps Script web app URL); empty = hidden
   currency: 'USD',
   eurRate: 0.94               // only for showing approximate prices in €
 };
@@ -19,6 +20,10 @@ const PRODUCTS = [
     stock: 'in',
     type: 'DE', pcs: 62, weight: 400, cm: 60, inch: 24,
     tags: ['de', 'boho', 'braids', 'dreads'],
+    // colours a client can choose; 'photo' = which combination is on the real photos
+    colors: { base: ['copper-brown', 'dark-brown', 'golden-blonde'], accent: ['green', 'red', 'turquoise', 'pink'], photo: { base: 'copper-brown', accent: 'green' } },
+    // real/visualised photos for other combinations, e.g. 'dark-brown+red': ['ffdr-1','ffdr-2']
+    variantPhotos: {},
     photos: ['ff-1', 'ff-2', 'ff-3', 'ff-4', 'ff-5', 'ff-6', 'ff-7', 'ff-8'],
     text: {
       en: { desc: 'A dreamy bohemian set inspired by the Forest Fairy aesthetic. Perfect for creating a whimsical, natural boho look with beautiful texture and volume.',
@@ -34,3 +39,24 @@ const PRODUCTS = [
     }
   }
 ];
+
+// ===== Colour palette (Daria can add more here) =====
+const COLORS = {
+  base: {
+    'copper-brown':  { hex: ['#5A3324', '#7A4530', '#8E5638'], name: { en: 'Copper brown', ru: 'Медно-коричневый', fr: 'Brun cuivré', de: 'Kupferbraun', es: 'Castaño cobrizo' } },
+    'dark-brown':    { hex: ['#2E211B', '#3D2C23', '#4A372B'], name: { en: 'Dark brown', ru: 'Тёмно-коричневый', fr: 'Brun foncé', de: 'Dunkelbraun', es: 'Castaño oscuro' } },
+    'golden-blonde': { hex: ['#B98B55', '#CFA66C', '#E0BF8A'], name: { en: 'Warm golden blonde', ru: 'Тёплый золотистый блонд', fr: 'Blond doré chaud', de: 'Warmes Goldblond', es: 'Rubio dorado cálido' } }
+  },
+  accent: {
+    'green':     { hex: ['#5E8C3A', '#86B64E'], name: { en: 'Green', ru: 'Зелёные', fr: 'Vert', de: 'Grün', es: 'Verde' } },
+    'red':       { hex: ['#9E2230', '#C23B3B'], name: { en: 'Red', ru: 'Красные', fr: 'Rouge', de: 'Rot', es: 'Rojo' } },
+    'turquoise': { hex: ['#1F8C8A', '#3FB8B0'], name: { en: 'Turquoise', ru: 'Бирюзовые', fr: 'Turquoise', de: 'Türkis', es: 'Turquesa' } },
+    'pink':      { hex: ['#D86C93', '#EE9BB8'], name: { en: 'Pink', ru: 'Розовые', fr: 'Rose', de: 'Rosa', es: 'Rosa' } }
+  }
+};
+
+// ===== «Useful» section — filled from Daria's texts; empty = section hidden =====
+const GUIDE = {
+  schemeImage: '',   // e.g. 'img/scheme.png'
+  sections: []       // [{ id:'install', title:{en,ru,...}, items:{en:[...], ru:[...]} }, ...]
+};

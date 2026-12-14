@@ -8,7 +8,7 @@
  *   ALLOWED_PHOTO   — optional, URL prefix product photos must start with
  * Selfies are not stored anywhere.
  */
-const DEFAULT_MODELS = ['gemini-3.1-flash-image', 'gemini-3.1-flash-image-preview', 'gemini-2.5-flash-image'];
+const DEFAULT_MODELS = ['gemini-3-pro-image', 'gemini-3-pro-image-preview', 'gemini-3.1-flash-image'];
 const DEFAULT_ALLOWED = 'https://liliyaeva5259.github.io/craft-braids-shop/';
 
 function doGet() {
@@ -39,22 +39,33 @@ function doPost(e) {
     const ref = UrlFetchApp.fetch(photoUrl, { muteHttpExceptions: true });
     if (ref.getResponseCode() !== 200) return json_({ ok: false, error: 'ref_fetch' });
     const refB64 = Utilities.base64Encode(ref.getBlob().getBytes());
+    // optional close-up of the set (same folder, listed by the site)
+    let ref2B64 = null;
+    const photo2 = String(req.photo2 || '');
+    if (photo2.indexOf(allowed) === 0 && /\.jpg$/.test(photo2)) {
+      const r2 = UrlFetchApp.fetch(photo2, { muteHttpExceptions: true });
+      if (r2.getResponseCode() === 200) ref2B64 = Utilities.base64Encode(r2.getBlob().getBytes());
+    }
+    const ratio = ['1:1', '3:4', '4:5', '2:3', '9:16', '4:3', '3:2', '16:9'].indexOf(req.ratio) >= 0 ? req.ratio : '3:4';
 
     const prompt =
-      'Virtual hair try-on. Image 1 is a selfie of a customer. Image 2 shows a handmade set of braids and dreadlocks (extensions). ' +
-      'Edit image 1 so the SAME person is wearing this braids & dreadlocks set: long, about waist length, the same mix of thin braids, ' +
-      'dreadlocks and wavy loose strands, the same small beads and rings as in image 2. ' +
-      'Colours of the set: main colour "' + base + '", with "' + accent + '" accent strands woven through (about one in five strands). ' +
-      'Keep her face, facial features, skin tone, expression, pose, clothes, background and lighting exactly the same. ' +
-      'Photorealistic, natural result, like a real photo. Do not add text or watermarks.';
+      'You are a professional hair photo retoucher doing a virtual try-on for a hair extensions shop.\n' +
+      'IMAGE 1 = the customer (selfie). IMAGE 2' + (ref2B64 ? ' and IMAGE 3 show' : ' shows') + ' the product: a handmade set of synthetic braids and dreadlocks.\n' +
+      'TASK: produce a new photorealistic photo of the SAME customer from IMAGE 1 wearing this braids & dreadlocks set, installed on her head.\n' +
+      'HAIR: replace her current hairstyle completely with the set — many thin box braids, soft dreadlocks and a few wavy loose strands, ' +
+      'parted naturally, growing from the scalp with a realistic hairline and roots, falling over the shoulders to about waist length, ' +
+      'with small decorations (thread wraps, little beads, gold rings) like in the product photo. Realistic volume, strand texture and shine.\n' +
+      'COLOURS: main colour of the set = ' + base + '. Accent strands = ' + accent + ', woven through evenly (about one strand in five), clearly visible.\n' +
+      'KEEP UNCHANGED: her face and identity (exact facial features, eyes, nose, lips, skin tone, freckles, makeup), expression, head angle, body, clothes, background, lighting and camera framing of IMAGE 1. ' +
+      'Do not beautify or change the face. Do not change the background. No text, no watermark. High detail, sharp, natural photo quality.';
 
     const body = {
       contents: [{ parts: [
         { text: prompt },
         { inline_data: { mime_type: 'image/jpeg', data: selfie } },
         { inline_data: { mime_type: 'image/jpeg', data: refB64 } }
-      ] }],
-      generationConfig: { responseModalities: ['IMAGE'] }
+      ].concat(ref2B64 ? [{ inline_data: { mime_type: 'image/jpeg', data: ref2B64 } }] : []) }],
+      generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: ratio, imageSize: '2K' } }
     };
 
     const models = (props.getProperty('MODELS') || DEFAULT_MODELS.join(',')).split(',').map(s => s.trim()).filter(String);
@@ -69,7 +80,7 @@ function doPost(e) {
       if (code !== 200) { lastErr = m + ':' + code + ':' + r.getContentText().slice(0, 200); break; }
       const j = JSON.parse(r.getContentText());
       const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-      const img = parts.find(p => p.inlineData || p.inline_data);
+      const img = parts.filter(p => (p.inlineData || p.inline_data) && !p.thought).pop() || parts.find(p => p.inlineData || p.inline_data);
       if (img) {
         const d = img.inlineData || img.inline_data;
         return json_({ ok: true, image: d.data, mime: d.mimeType || d.mime_type || 'image/png', left: lim.left });
@@ -93,7 +104,7 @@ function limit_(props, cid) {
   try {
     const day = Utilities.formatDate(new Date(), 'Etc/UTC', 'yyyyMMdd');
     const cache = CacheService.getScriptCache();
-    const maxTotal = +(props.getProperty('DAILY_TOTAL') || 150), maxUser = +(props.getProperty('DAILY_PER_USER') || 3);
+    const maxTotal = +(props.getProperty('DAILY_TOTAL') || 100), maxUser = +(props.getProperty('DAILY_PER_USER') || 3);
     const tk = 'T' + day, uk = 'U' + day + cid;
     const total = +(props.getProperty(tk) || 0), user = +(cache.get(uk) || 0);
     if (total >= maxTotal || user >= maxUser) return null;
@@ -118,4 +129,13 @@ function testKey() {
   const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
   const names = (JSON.parse(r.getContentText()).models || []).map(m => m.name).filter(n => /image/.test(n));
   console.log(r.getResponseCode(), names.join(', '));
+}
+
+/** Debug: one real generation with the product photo, logs the raw answer. */
+function testTryon() {
+  const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  const img = Utilities.base64Encode(UrlFetchApp.fetch(DEFAULT_ALLOWED + 'img/ff-1-s.jpg').getBlob().getBytes());
+  const body = { contents: [{ parts: [{ text: 'Change the colour of the braids to warm golden blonde with pink accent strands. Keep everything else identical.' }, { inline_data: { mime_type: 'image/jpeg', data: img } }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { imageSize: '2K' } } };
+  const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + DEFAULT_MODELS[0] + ':generateContent', { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
+  console.log(r.getResponseCode(), r.getContentText().replace(/"data":\s*"[^"]{100,}"/g, '"data":"<image>"').slice(0, 1500));
 }

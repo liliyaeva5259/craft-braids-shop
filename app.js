@@ -51,7 +51,7 @@ function renderP(){const p=cur,o=off(p);
   <button class="linkbtn" onclick="openLen()">📏 ${T('lenBtn').replace('60',p.cm)}</button>
   ${CONFIG.tryonUrl?`<button class="btn ghost wide" style="margin-top:14px" onclick="openTry()">${T('tryB')}</button>`:''}
   <div class="opt"><h4>${T('qty')}</h4><div class="qty"><button onclick="qty=Math.max(1,qty-1);upd()">−</button><b id="qv">${qty}</b><button onclick="qty++;upd()">+</button></div></div>
-  <div class="paypal4"><b style="color:#003087;font-style:italic">Pay<span style="color:#009CDE">Pal</span></b> <span id="p4">${T('p4').replace('{p}',money(Math.round(p.price*qty/4)))}</span></div>
+  <div class="paycards">${payBadges()}</div>
   <div class="acc">
    <details open><summary>${T('desc')}</summary><p>${PT(p,'desc')}</p></details>
    <details open><summary>${T('inside')}</summary><ul>${PT(p,'inside').map(x=>`<li>${x}</li>`).join('')}</ul></details>
@@ -65,7 +65,7 @@ function colorPicker(p){const c=p.colors;
  <div class="opt"><h4>${T('accC')} <span>${CN('accent',sel.accent)}</span></h4><div class="sws">${c.accent.map(id=>swatch('accent',id,sel.accent===id,`setC('accent','${id}')`)).join('')}</div></div>
  <div class="preview"><div class="pv">${strands(sel.base,sel.accent)}</div><div class="pt"><b>${T('yourSet')}</b>${isPhotoCombo()?T('photoSame'):T('photoIs').replace('{c}',comboName(c.photo.base,c.photo.accent).toLowerCase())}</div></div>`}
 function setC(k,id){sel[k]=id;const y=scrollY;renderP();scrollTo(0,y)}
-function upd(){$('#qv').textContent=qty;$('#tot').textContent=money(cur.price*qty);$('#p4').textContent=T('p4').replace('{p}',money(Math.round(cur.price*qty/4)))}
+function upd(){$('#qv').textContent=qty;$('#tot').textContent=money(cur.price*qty)}
 function dotsUpd(){const s=$('#slides');const i=Math.round(s.scrollLeft/s.clientWidth);document.querySelectorAll('#dots i').forEach((d,j)=>d.classList.toggle('on',j===i));$('#cnt').textContent=(i+1)+' / '+curPhotos().length}
 function zoom(n){$('#zoomImg').src=img(n);$('#zoom').classList.add('on')}
 function addCart(){const c=cart.find(x=>x.id===cur.id&&x.base===sel.base&&x.accent===sel.accent);c?c.q+=qty:cart.push({id:cur.id,q:qty,base:sel.base,accent:sel.accent});save();badges();renderCart();toast('✓ '+T('added'));}
@@ -79,7 +79,7 @@ function renderCart(){const box=$('#cartBox');
  const sub=subtotal();
  box.innerHTML=cart.map((c,i)=>{const p=P(c.id);return `<div class="citem"><div class="th" onclick="openP('${p.id}')">${c.base&&!(p.colors.photo.base===c.base&&p.colors.photo.accent===c.accent)?strands(c.base,c.accent,84,104):`<img src="${img(p.photos[0],1)}" alt="">`}</div><div class="i"><h3>${p.name}</h3><div class="o">${c.base?comboName(c.base,c.accent)+'<br>':''}${p.type} · ${p.pcs} pcs · ${p.cm} cm</div><div class="r"><div class="qty"><button onclick="cq(${i},-1)">−</button><b>${c.q}</b><button onclick="cq(${i},1)">+</button></div><b>${money(p.price*c.q)}</b></div><button class="rm" onclick="cart.splice(${i},1);save();renderCart();badges()">${T('remove')}</button></div></div>`}).join('')+
  `<div class="sum"><div><span>${T('sub')}</span><span>${money(sub)}</span></div><div><span>${T('shipping')}</span><span class="free">${T('free')}</span></div><div class="g"><span>${T('grand')}</span><span>${money(sub)}</span></div>${LANGS[L].c==='EUR'?`<div class="approx" style="justify-content:flex-end">${usd(sub)} · ${T('approx')}</div>`:''}</div>
- <div class="pay"><button class="btn wide" onclick="location.hash='#/checkout'">${T('checkout')}</button><div class="paypal4" style="justify-content:center">${T('p4').replace('{p}',money(Math.round(sub/4)))}</div><div class="secure">🔒 ${T('secure')}</div></div>`;}
+ <div class="pay"><button class="btn wide" onclick="location.hash='#/checkout'">${T('checkout')}</button><div class="paycards" style="justify-content:center">${payBadges()}</div><div class="secure">🔒 ${T('secure')}</div></div>`;}
 function cq(i,d){cart[i].q=Math.max(1,cart[i].q+d);save();renderCart();badges()}
 
 // ===== checkout =====
@@ -96,19 +96,28 @@ function renderCheckout(){if(!cart.length){location.hash='#/cart';return}
  ${CONFIG.whatsapp?`<label>${T('contactBy')}</label><div class="chan"><button class="${chan==='tg'?'on':''}" onclick="chan='tg';renderCheckout()">Telegram</button><button class="${chan==='wa'?'on':''}" onclick="chan='wa';renderCheckout()">WhatsApp</button></div>`:''}
  <div class="note" style="margin:14px 0 0">${T('payInfo')}</div>
  <div class="err" id="err"></div>
- <button class="btn wide" onclick="placeOrder()">${CONFIG.paypalEmail?T('payNext'):T('sendOrder')}</button>
+ <button class="btn wide" id="payBtn" onclick="placeOrder()">${CONFIG.paypalEmail?T('payNext')+' · '+usd(sub):T('sendOrder')}</button>
+ <div class="paycards" style="justify-content:center;margin-top:10px">${payBadges()}</div>
  <div class="secure">🔒 ${T('secure')}</div><br></div>`;}
-function placeOrder(){
+function payBadges(){return ['VISA','Mastercard','PayPal'].map(x=>`<span class="pb">${x}</span>`).join('')}
+async function placeOrder(){
  for(const [k,req] of FIELDS){const v=($('#f-'+k).value||'').trim();fd[k]=v;if(req&&!v){$('#err').textContent=T('fill');$('#f-'+k).focus();return}}
  if(!/^\S+@\S+\.\S+$/.test(fd.email)){$('#err').textContent=T('fill');$('#f-email').focus();return}
  ls.set('form',fd);
+ const btn=$('#payBtn');btn.disabled=true;btn.style.opacity=.6;btn.textContent=T('wait');
  const sub=subtotal(),no='CB'+Date.now().toString(36).toUpperCase().slice(-6);
- const lines=[`🛍 ${I.en.orderMsg} · ${no}`,'',...cart.map(c=>`• ${P(c.id).name} × ${c.q} — ${usd(P(c.id).price*c.q)}${c.base?`\n   Colours: ${CN_en('base',c.base)} + ${CN_en('accent',c.accent)} accents`:''}`),`Total: ${usd(sub)} (free shipping)`,'',`Name: ${fd.name}`,`Email: ${fd.email}`,fd.phone?`Phone: ${fd.phone}`:'',`Address: ${fd.address}, ${fd.city} ${fd.zip}, ${fd.country}`,fd.note?`Comment: ${fd.note}`:'',`Language: ${LANGS[L].n}`].filter(x=>x!=='');
+ const items=cart.map(c=>({name:P(c.id).name,q:c.q,price:P(c.id).price,colors:c.base?`${CN_en('base',c.base)} + ${CN_en('accent',c.accent)} accents`:''}));
+ const lines=[`🛍 ${I.en.orderMsg} · ${no}`,'',...items.map(i=>`• ${i.name} × ${i.q} — ${usd(i.price*i.q)}${i.colors?`\n   Colours: ${i.colors}`:''}`),`Total: ${usd(sub)} (free shipping)`,'',`Name: ${fd.name}`,`Email: ${fd.email}`,fd.phone?`Phone: ${fd.phone}`:'',`Address: ${fd.address}, ${fd.city} ${fd.zip}, ${fd.country}`,fd.note?`Comment: ${fd.note}`:'',`Language: ${LANGS[L].n}`].filter(x=>x!=='');
  const text=lines.join('\n');
- const url=chan==='wa'&&CONFIG.whatsapp?`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`:`https://t.me/${CONFIG.telegram}?text=${encodeURIComponent(text)}`;
- window.open(url,'_blank');
- if(CONFIG.paypalEmail){const q=new URLSearchParams({cmd:'_xclick',business:CONFIG.paypalEmail,item_name:`craft.braids order ${no}`,amount:sub.toFixed(2),currency_code:CONFIG.currency,no_shipping:'1',invoice:no});setTimeout(()=>location.href='https://www.paypal.com/cgi-bin/webscr?'+q,600)}
- cart=[];save();badges();renderCart();location.hash='#/thanks';}
+ let sent=false;
+ if(CONFIG.tryonUrl){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);const r=await fetch(CONFIG.tryonUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'order',cid:clientId(),no,total:sub,email:fd.email,name:fd.name,text}),signal:ctl.signal});clearTimeout(tm);sent=(await r.json()).ok}catch(e){}}
+ ls.set('pending',{no,at:Date.now()});
+ if(CONFIG.paypalEmail){
+  const home=location.href.split('#')[0];
+  const q=new URLSearchParams({cmd:'_xclick',business:CONFIG.paypalEmail,item_name:`craft.braids ${no}: `+items.map(i=>`${i.name}${i.colors?' ('+i.colors+')':''} x${i.q}`).join(', ').slice(0,100),amount:sub.toFixed(2),currency_code:CONFIG.currency,no_shipping:'1',invoice:no,charset:'utf-8',return:home+'#/thanks',cancel_return:home+'#/cart',lc:{en:'US',fr:'FR',de:'DE',es:'ES',ru:'RU'}[L]||'US'});
+  location.href='https://www.paypal.com/cgi-bin/webscr?'+q;return}
+ if(!sent){const url=chan==='wa'&&CONFIG.whatsapp?`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`:`https://t.me/${CONFIG.telegram}?text=${encodeURIComponent(text)}`;window.open(url,'_blank')}
+ location.hash='#/thanks';}
 function customOrder(){const url=CONFIG.whatsapp?`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(T('custMsg'))}`:`https://t.me/${CONFIG.telegram}?text=${encodeURIComponent(T('custMsg'))}`;window.open(url,'_blank')}
 
 // ===== saved =====
@@ -125,7 +134,7 @@ function route(){const h=location.hash.replace(/^#\/?/,'');const [a,b]=h.split('
  if(a==='cart'){renderCart();show('cart')}
  else if(a==='saved'){renderSaved();show('saved')}
  else if(a==='checkout'){renderCheckout();show('checkout')}
- else if(a==='thanks'){show('done')}
+ else if(a==='thanks'){if(ls.get('pending',null)||cart.length){cart=[];save();badges();renderCart();ls.set('pending',null)}show('done')}
  else if(a==='guide'&&hasGuide()){renderGuide();show('guide','home')}
  else if(a==='shop'){show('home','shop');setTimeout(()=>$('#chips').scrollIntoView({behavior:'smooth'}),30);return}
  else show('home');

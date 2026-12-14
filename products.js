@@ -85,6 +85,29 @@ const PRODUCTS = [
       es: { desc: 'Trenzas doble punta con un ombré atrevido de negro a turquesa intenso — un look llamativo para festivales, verano y el día a día.',
             inside: ['51 trenzas doble punta (DE)', 'Ombré: negro → turquesa intenso', 'Largo: aprox. 55 cm (22″)', 'Peso: 380 g', 'Envío mundial incluido'] }
     }
+  },
+  {
+    id: 'chocolate-boho',
+    name: 'Chocolate Boho DE Braids Set',
+    price: 190, old: 0, isNew: true,
+    stock: 'in',
+    type: 'DE', pcs: 56, weight: 430, cm: 65, inch: 26,
+    tags: ['de', 'braids', 'boho'],
+    tryColors: { base: 'chocolate brown', accent: 'a few strands with thin silver and turquoise bead wraps, wavy curly braids' },
+    tryonRefs: ['cb-4'],
+    photos: ['cb-1', 'cb-2', 'cb-3', 'cb-4'],
+    text: {
+      en: { desc: 'Boho double-ended braids set in a rich chocolate brown — classic braids with wavy curls. Full-head set, new and ready for installation.',
+            inside: ['56 pieces — double-ended (DE)', 'Colour: chocolate brown', 'Classic braids with wavy curls', 'Length: 65 cm (26″) · Weight: 430 g', 'Full-head set · Reusable', 'Free worldwide shipping included'] },
+      ru: { desc: 'Бохо-комплект двусторонних кос в шоколадном оттенке — классические косы с завитыми прядями. Комплект на всю голову, новый, готов к вплетению.',
+            inside: ['56 штук — двусторонние (DE)', 'Цвет: шоколадный', 'Классические косы с завитыми прядями', 'Длина: 65 см · Вес: 430 г', 'Комплект на всю голову · Многоразовый', 'Бесплатная доставка по всему миру'] },
+      fr: { desc: 'Set bohème de tresses double extrémité brun chocolat — tresses classiques et mèches ondulées. Set pour toute la tête, neuf et prêt à poser.',
+            inside: ['56 pièces — double extrémité (DE)', 'Couleur : brun chocolat', 'Tresses classiques et mèches ondulées', 'Longueur : 65 cm · Poids : 430 g', 'Set complet · Réutilisable', 'Livraison mondiale offerte'] },
+      de: { desc: 'Boho-Set doppelendiger Zöpfe in sattem Schokobraun — klassische Zöpfe mit welligen Strähnen. Set für den ganzen Kopf, neu und bereit zum Einsetzen.',
+            inside: ['56 Stück — doppelendig (DE)', 'Farbe: Schokobraun', 'Klassische Zöpfe mit welligen Strähnen', 'Länge: 65 cm · Gewicht: 430 g', 'Komplettes Set · Wiederverwendbar', 'Kostenloser weltweiter Versand'] },
+      es: { desc: 'Set boho de trenzas doble punta en marrón chocolate — trenzas clásicas con mechones ondulados. Set para toda la cabeza, nuevo y listo para colocar.',
+            inside: ['56 piezas — doble punta (DE)', 'Color: marrón chocolate', 'Trenzas clásicas con mechones ondulados', 'Largo: 65 cm · Peso: 430 g', 'Set completo · Reutilizable', 'Envío mundial gratis'] }
+    }
   }
 ];
 

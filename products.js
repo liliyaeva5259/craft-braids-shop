@@ -38,6 +38,30 @@ const PRODUCTS = [
       es: { desc: 'Un set bohemio de ensueño inspirado en la estética «hada del bosque». Perfecto para un look boho natural y mágico, con textura y volumen.',
             inside: ['Mezcla doble punta (DE)', 'Trenzas y dreadlocks', '62 piezas', 'Peso total: 400 g', 'Largo: aprox. 60 cm (24″)', 'Envío mundial gratis'] }
     }
+  },
+  {
+    id: 'ivory-green',
+    name: 'Creamy Ivory & Green DE Braids',
+    price: 190, old: 0, isNew: true,
+    stock: 'in',
+    type: 'DE', pcs: 56, weight: 440, cm: 65, inch: 26,
+    tags: ['de', 'braids'],
+    // fixed two-colour set — no colour picker; colours for the AI try-on:
+    tryColors: { base: 'creamy ivory', accent: 'natural deep green' },
+    tryonRefs: ['ig-3', 'ig-4'],
+    photos: ['ig-1', 'ig-2', 'ig-3', 'ig-4', 'ig-5'],
+    text: {
+      en: { desc: 'Double-ended braids in creamy ivory and natural green — a fresh, soft contrast that looks great on light and dark hair.',
+            inside: ['56 double-ended (DE) braids — 112 ends', 'Colours: creamy ivory & natural green', 'Length: approximately 65 cm (26″)', 'Weight: 440 g'] },
+      ru: { desc: 'Двусторонние косички в сливочном и природном зелёном — свежий мягкий контраст, красиво смотрится и на светлых, и на тёмных волосах.',
+            inside: ['56 двусторонних (DE) кос — 112 концов', 'Цвета: сливочный и природный зелёный', 'Длина: около 65 см (26″)', 'Вес: 440 г'] },
+      fr: { desc: 'Tresses double extrémité ivoire crème et vert naturel — un contraste frais et doux, sur cheveux clairs comme foncés.',
+            inside: ['56 tresses double extrémité (DE) — 112 extrémités', 'Couleurs : ivoire crème & vert naturel', 'Longueur : environ 65 cm (26″)', 'Poids : 440 g'] },
+      de: { desc: 'Doppelendige Zöpfe in Cremeweiß und natürlichem Grün — ein frischer, sanfter Kontrast für helles und dunkles Haar.',
+            inside: ['56 doppelendige (DE) Zöpfe — 112 Enden', 'Farben: Cremeweiß & natürliches Grün', 'Länge: ca. 65 cm (26″)', 'Gewicht: 440 g'] },
+      es: { desc: 'Trenzas doble punta en marfil cremoso y verde natural — un contraste fresco y suave para pelo claro u oscuro.',
+            inside: ['56 trenzas doble punta (DE) — 112 puntas', 'Colores: marfil cremoso y verde natural', 'Largo: aprox. 65 cm (26″)', 'Peso: 440 g'] }
+    }
   }
 ];
 

@@ -6,6 +6,7 @@
  *   DAILY_TOTAL     — optional, max try-ons per day for the whole site (default 150)
  *   DAILY_PER_USER  — optional, max try-ons per day per visitor (default 3)
  *   ALLOWED_PHOTO   — optional, URL prefix product photos must start with
+ *   ORDER_EMAIL     — optional, where new orders are emailed (default Daria's PayPal email)
  * Selfies are not stored anywhere.
  */
 const DEFAULT_MODELS = ['gemini-3-pro-image', 'gemini-3-pro-image-preview', 'gemini-3.1-flash-image'];
@@ -18,6 +19,7 @@ function doGet() {
 function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents);
+    if (req.action === 'order') return order_(req);
     if (req.action !== 'tryon') return json_({ ok: false, error: 'bad_action' });
     const props = PropertiesService.getScriptProperties();
     const key = props.getProperty('GEMINI_API_KEY');
@@ -138,4 +140,31 @@ function testTryon() {
   const body = { contents: [{ parts: [{ text: 'Change the colour of the braids to warm golden blonde with pink accent strands. Keep everything else identical.' }, { inline_data: { mime_type: 'image/jpeg', data: img } }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { imageSize: '2K' } } };
   const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + DEFAULT_MODELS[0] + ':generateContent', { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
   console.log(r.getResponseCode(), r.getContentText().replace(/"data":\s*"[^"]{100,}"/g, '"data":"<image>"').slice(0, 1500));
+}
+
+/** New order from the website → email to Daria (reply goes straight to the customer). */
+function order_(req) {
+  const props = PropertiesService.getScriptProperties();
+  const to = props.getProperty('ORDER_EMAIL') || 'kdara4551@gmail.com';
+  const cid = String(req.cid || 'anon').slice(0, 60);
+  const cache = CacheService.getScriptCache(), k = 'O' + cid, n = +(cache.get(k) || 0);
+  if (n >= 10) return json_({ ok: false, error: 'limit' });
+  cache.put(k, String(n + 1), 21600);
+  const email = String(req.email || '').slice(0, 120);
+  const no = String(req.no || '').replace(/[^\w]/g, '').slice(0, 20);
+  const text = String(req.text || '').slice(0, 5000);
+  const total = +req.total || 0;
+  MailApp.sendEmail({
+    to: to,
+    replyTo: /^\S+@\S+\.\S+$/.test(email) ? email : undefined,
+    subject: '🛍 craft.braids — new order ' + no + ' · $' + total,
+    body: text + '\n\n— The customer is now being sent to PayPal. Check the PayPal payment with invoice number ' + no + ' before shipping.\nReply to this email to write to the customer.',
+    name: 'craft.braids shop'
+  });
+  return json_({ ok: true });
+}
+
+/** Run once from the editor to allow sending order emails. */
+function testOrderEmail() {
+  MailApp.sendEmail(Session.getActiveUser().getEmail(), 'craft.braids — test order email', 'Order emails work.');
 }

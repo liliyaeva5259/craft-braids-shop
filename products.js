@@ -3,7 +3,7 @@ const CONFIG = {
   telegram: 'Craft_braids',   // Daria's Telegram username (orders arrive here)
   whatsapp: '',               // e.g. '84901234567' — digits only, no +
   instagram: 'craft.braids',
-  paypalEmail: 'kdara4551@gmail.com',            // Daria's PayPal email — when filled, checkout goes to PayPal
+  paypalEmail: '',                       // later: 'kdara4551@gmail.com' when the business PayPal is ready            // Daria's PayPal email — when filled, checkout goes to PayPal
   tryonUrl: 'https://script.google.com/macros/s/AKfycbxmWZYldjwr9hmAU5nOlrNxbsPaXOZ81W9SeM2ySJ3V5G4O3RcpwsFcQ3SLVvvLXbQ/exec',              // AI try-on server (Apps Script web app URL); empty = hidden
   currency: 'USD',
   eurRate: 0.94               // only for showing approximate prices in €

@@ -4,7 +4,7 @@ const CONFIG = {
   whatsapp: '',               // e.g. '84901234567' — digits only, no +
   instagram: 'craft.braids',
   paypalEmail: '',            // Daria's PayPal email — when filled, checkout goes to PayPal
-  tryonUrl: '',              // AI try-on server (Apps Script web app URL); empty = hidden
+  tryonUrl: 'https://script.google.com/macros/s/AKfycbxmWZYldjwr9hmAU5nOlrNxbsPaXOZ81W9SeM2ySJ3V5G4O3RcpwsFcQ3SLVvvLXbQ/exec',              // AI try-on server (Apps Script web app URL); empty = hidden
   currency: 'USD',
   eurRate: 0.94               // only for showing approximate prices in €
 };

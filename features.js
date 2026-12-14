@@ -103,9 +103,11 @@ function loadSelfie(f){if(!f)return;const im=new Image();im.onload=()=>{const m=
 function clientId(){let id=ls.get('cid',null);if(!id){id=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('cid',id)}return id}
 async function runTry(){if(!tryImg)return;if(!$('#tryC').checked){$('#tryC').parentElement.style.color='var(--terra)';return}
  drawTry('wait');
- try{const r=await fetch(CONFIG.tryonUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'tryon',cid:clientId(),product:cur.id,photo:location.href.split('#')[0].replace(/[^/]*$/,'')+'img/'+cur.photos[0]+'.jpg',photo2:cur.photos[5]?location.href.split('#')[0].replace(/[^/]*$/,'')+'img/'+cur.photos[5]+'.jpg':'',ratio:tryRatio,base:CN_en('base',sel.base),accent:CN_en('accent',sel.accent),selfie:tryImg.split(',')[1]})});
+ try{const r=await fetch(CONFIG.tryonUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'tryon',cid:clientId(),product:cur.id,photo:imgUrl((cur.tryonRefs||cur.photos)[0]),photo2:(cur.tryonRefs||[])[1]?imgUrl(cur.tryonRefs[1]):'',ratio:tryRatio,base:CN_en('base',sel.base),accent:CN_en('accent',sel.accent),selfie:tryImg.split(',')[1]})});
   const j=await r.json();if(j.ok&&j.image){drawTry('done','data:'+(j.mime||'image/png')+';base64,'+j.image)}else drawTry('err',j.error==='limit'?T('tryLimit'):T('tryErr'))}
  catch(e){drawTry('err',T('tryErr'))}}
 const CN_en=(k,id)=>COLORS[k][id].name.en;
 
+
+function imgUrl(n){return location.href.split('#')[0].replace(/[^/]*$/,'')+'img/'+n+'.jpg'}
 renderAll();route();

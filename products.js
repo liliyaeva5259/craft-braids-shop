@@ -24,6 +24,7 @@ const PRODUCTS = [
     colors: { base: ['copper-brown', 'dark-brown', 'golden-blonde'], accent: ['green', 'red', 'turquoise', 'pink'], photo: { base: 'copper-brown', accent: 'green' } },
     // real/visualised photos for other combinations, e.g. 'dark-brown+red': ['ffdr-1','ffdr-2']
     variantPhotos: {},
+    tryonRefs: ['ff-4', 'ff-6'],   // photos of the set WITHOUT a person, for AI try-on
     photos: ['ff-1', 'ff-2', 'ff-3', 'ff-4', 'ff-5', 'ff-6', 'ff-7', 'ff-8'],
     text: {
       en: { desc: 'A dreamy bohemian set inspired by the Forest Fairy aesthetic. Perfect for creating a whimsical, natural boho look with beautiful texture and volume.',

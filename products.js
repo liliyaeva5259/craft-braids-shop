@@ -108,6 +108,29 @@ const PRODUCTS = [
       es: { desc: 'Set boho de trenzas doble punta en marrón chocolate — trenzas clásicas con mechones ondulados. Set para toda la cabeza, nuevo y listo para colocar.',
             inside: ['56 piezas — doble punta (DE)', 'Color: marrón chocolate', 'Trenzas clásicas con mechones ondulados', 'Largo: 65 cm · Peso: 430 g', 'Set completo · Reutilizable', 'Envío mundial gratis'] }
     }
+  },
+  {
+    id: 'copper-brown-boho',
+    name: 'Copper Brown Boho DE Braids',
+    price: 170, old: 0, isNew: true,
+    stock: 'in',
+    type: 'DE', pcs: 50, weight: 370, cm: 50, inch: 20,
+    tags: ['de', 'braids', 'boho'],
+    tryColors: { base: 'dark brown', accent: 'copper' },
+    tryonRefs: ['cp-3', 'cp-4'],
+    photos: ['cp-1', 'cp-2', 'cp-3', 'cp-4', 'cp-5'],
+    text: {
+      en: { desc: 'Boho double-ended braids in dark brown with warm copper strands — classic braids and soft waves for a natural, sun-kissed look.',
+            inside: ['50 double-ended (DE) braids — 100 ends', 'Colours: dark brown with copper strands', 'Length: approximately 50 cm (20″)', 'Weight: 370 g'] },
+      ru: { desc: 'Бохо-косы двусторонние: тёмно-коричневый с тёплыми медными прядями — классические косы и мягкие волны для естественного «солнечного» образа.',
+            inside: ['50 двусторонних (DE) кос — 100 концов', 'Цвет: тёмно-коричневый с медными прядями', 'Длина: около 50 см (20″)', 'Вес: 370 г'] },
+      fr: { desc: 'Tresses bohèmes double extrémité brun foncé avec mèches cuivrées — tresses classiques et ondulations douces pour un look naturel et ensoleillé.',
+            inside: ['50 tresses double extrémité (DE) — 100 extrémités', 'Couleurs : brun foncé et mèches cuivrées', 'Longueur : environ 50 cm (20″)', 'Poids : 370 g'] },
+      de: { desc: 'Boho-Zöpfe doppelendig in Dunkelbraun mit warmen Kupfersträhnen — klassische Zöpfe und sanfte Wellen für einen natürlichen, sonnigen Look.',
+            inside: ['50 doppelendige (DE) Zöpfe — 100 Enden', 'Farben: Dunkelbraun mit Kupfersträhnen', 'Länge: ca. 50 cm (20″)', 'Gewicht: 370 g'] },
+      es: { desc: 'Trenzas boho doble punta en castaño oscuro con mechones cobrizos — trenzas clásicas y ondas suaves para un look natural y soleado.',
+            inside: ['50 trenzas doble punta (DE) — 100 puntas', 'Colores: castaño oscuro con mechones cobrizos', 'Largo: aprox. 50 cm (20″)', 'Peso: 370 g'] }
+    }
   }
 ];
 

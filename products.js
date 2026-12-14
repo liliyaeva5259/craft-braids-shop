@@ -62,6 +62,29 @@ const PRODUCTS = [
       es: { desc: 'Trenzas doble punta en marfil cremoso y verde natural — un contraste fresco y suave para pelo claro u oscuro.',
             inside: ['56 trenzas doble punta (DE) — 112 puntas', 'Colores: marfil cremoso y verde natural', 'Largo: aprox. 65 cm (26″)', 'Peso: 440 g'] }
     }
+  },
+  {
+    id: 'black-turquoise',
+    name: 'Black & Turquoise Ombré DE Braids',
+    price: 180, old: 0, isNew: true,
+    stock: 'in',
+    type: 'DE', pcs: 51, weight: 380, cm: 55, inch: 22,
+    tags: ['de', 'braids'],
+    tryColors: { base: 'black', accent: 'bright turquoise blue ombre ends' },
+    tryonRefs: ['bt-1', 'bt-2'],
+    photos: ['bt-1', 'bt-2', 'bt-3'],
+    text: {
+      en: { desc: 'Double-ended braids with a bold ombré from black to bright turquoise — a statement look for festivals, summer and every day.',
+            inside: ['51 double-ended (DE) braids', 'Ombré: black → bright turquoise', 'Length: approximately 55 cm (22″)', 'Weight: 380 g', 'Free worldwide shipping included'] },
+      ru: { desc: 'Двусторонние косы с ярким омбре от чёрного к бирюзовому — смелый образ для фестивалей, лета и каждого дня.',
+            inside: ['51 двусторонняя (DE) коса', 'Омбре: чёрный → яркий бирюзовый', 'Длина: около 55 см (22″)', 'Вес: 380 г', 'Доставка по всему миру включена'] },
+      fr: { desc: 'Tresses double extrémité en ombré du noir au turquoise vif — un look audacieux pour les festivals, l’été et tous les jours.',
+            inside: ['51 tresses double extrémité (DE)', 'Ombré : noir → turquoise vif', 'Longueur : environ 55 cm (22″)', 'Poids : 380 g', 'Livraison mondiale incluse'] },
+      de: { desc: 'Doppelendige Zöpfe mit kräftigem Ombré von Schwarz zu leuchtendem Türkis — ein Statement-Look für Festivals, Sommer und Alltag.',
+            inside: ['51 doppelendige (DE) Zöpfe', 'Ombré: Schwarz → leuchtendes Türkis', 'Länge: ca. 55 cm (22″)', 'Gewicht: 380 g', 'Weltweiter Versand inklusive'] },
+      es: { desc: 'Trenzas doble punta con un ombré atrevido de negro a turquesa intenso — un look llamativo para festivales, verano y el día a día.',
+            inside: ['51 trenzas doble punta (DE)', 'Ombré: negro → turquesa intenso', 'Largo: aprox. 55 cm (22″)', 'Peso: 380 g', 'Envío mundial incluido'] }
+    }
   }
 ];
 

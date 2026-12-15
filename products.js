@@ -131,6 +131,75 @@ const PRODUCTS = [
       es: { desc: 'Trenzas boho doble punta en castaño oscuro con mechones cobrizos — trenzas clásicas y ondas suaves para un look natural y soleado.',
             inside: ['50 trenzas doble punta (DE) — 100 puntas', 'Colores: castaño oscuro con mechones cobrizos', 'Largo: aprox. 50 cm (20″)', 'Peso: 370 g'] }
     }
+  },
+  {
+    id: 'de-mix-red',
+    name: 'DE Mix — Braids & Dreads',
+    price: 260, old: 0, isNew: true,
+    stock: 'in',
+    type: 'DE', pcs: 56, weight: 400, cm: 65, inch: 26,
+    tags: ['de', 'braids', 'dreads', 'boho'],
+    tryColors: { base: 'rich red-pink', accent: 'terracotta, honey and deep green' },
+    tryonRefs: ['dm-1', 'dm-4'],
+    photos: ['dm-1', 'dm-2', 'dm-3', 'dm-4', 'dm-5', 'dm-6', 'dm-7', 'dm-8'],
+    text: {
+      en: { desc: 'A bright, multi-layered set in a rich red-pink palette with accents of terracotta, honey and deep green. A mix of textures — fine braids, dreads and decorative pieces — creates a bold, textured look, and the extra details and decorations make it one of a kind.',
+            inside: ['56 double-ended (DE) pieces', 'A mix of braids and dreads', 'Length: approximately 65 cm (26″)', 'Total weight: 400 g', 'Fully handmade · new set, ready to ship'] },
+      ru: { desc: 'Яркий, многослойный комплект в насыщенной красно-розовой палитре с акцентами терракотового, медового и глубокого зелёного оттенков. Сочетание разных текстур, тонких косичек, дредов и декоративных элементов создаёт выразительный, фактурный образ. Дополнительные детали и украшения придают комплекту индивидуальность.',
+            inside: ['56 DE-элементов', 'Сочетание кос и дредов', 'Длина: 65 см (26″)', 'Общий вес: 400 г', 'Полностью ручная работа · новый комплект, готов к отправке'] },
+      fr: { desc: 'Un set lumineux et multicouche dans une riche palette rouge-rose, avec des touches de terracotta, de miel et de vert profond. Le mélange de textures — fines tresses, dreads et éléments décoratifs — crée un look expressif, et les détails et ornements le rendent unique.',
+            inside: ['56 pièces double extrémité (DE)', 'Mélange de tresses et de dreads', 'Longueur : environ 65 cm (26″)', 'Poids total : 400 g', 'Entièrement fait main · set neuf, prêt à expédier'] },
+      de: { desc: 'Ein leuchtendes, vielschichtiges Set in sattem Rot-Rosa mit Akzenten in Terrakotta, Honig und tiefem Grün. Die Mischung aus feinen Zöpfen, Dreads und dekorativen Elementen sorgt für einen ausdrucksstarken Look, Details und Schmuck machen es einzigartig.',
+            inside: ['56 doppelendige (DE) Elemente', 'Mix aus Zöpfen und Dreads', 'Länge: ca. 65 cm (26″)', 'Gesamtgewicht: 400 g', 'Komplett handgemacht · neues Set, versandbereit'] },
+      es: { desc: 'Un set vibrante y de varias capas en una intensa paleta rojo-rosa con toques terracota, miel y verde profundo. La mezcla de texturas — trencitas finas, dreads y piezas decorativas — crea un look expresivo, y los detalles y adornos lo hacen único.',
+            inside: ['56 piezas doble punta (DE)', 'Mezcla de trenzas y dreads', 'Largo: aprox. 65 cm (26″)', 'Peso total: 400 g', 'Totalmente hecho a mano · set nuevo, listo para enviar'] }
+    }
+  },
+  {
+    id: 'layered-rings',
+    name: 'Layered Braids with Metal Rings',
+    price: 140, old: 0, isNew: true,
+    stock: 'in',
+    type: 'Clip-on', pcs: 4, weight: 0, cm: 75, inch: 29.5,
+    tags: ['braids', 'boho'],
+    tryColors: { base: 'honey brown', accent: 'pink tips and metal rings' },
+    tryonRefs: ['lr-1', 'lr-6'],
+    photos: ['lr-1', 'lr-2', 'lr-3', 'lr-4', 'lr-5', 'lr-6', 'lr-7'],
+    text: {
+      en: { desc: 'A unique detachable hair accessory for an eye-catching, multi-layered hairstyle. Two long layered braids connected with metal rings, decorative lacing and contrasting pink accents at the ends give it a distinctive fantasy-inspired look. It attaches easily to small buns made from your own hair — an elaborate braided look without braiding extensions into your natural hair.',
+            inside: ['2 main braided pieces + 2 additional small braids', 'Extra metal rings', 'Hair elastics and bobby pins for styling', 'Length: 75 cm (29.5″)', 'Detachable — attaches to small buns of your own hair'] },
+      ru: { desc: 'Необычный съёмный аксессуар для яркой многослойной причёски. Две длинные многослойные косы, соединённые металлическими кольцами, декоративная шнуровка и контрастные розовые акценты на концах — образ в стиле фэнтези. Легко крепится к маленьким пучкам из собственных волос: сложная причёска из кос без вплетения в свои волосы.',
+            inside: ['2 основные косы + 2 дополнительные тонкие косички', 'Запасные металлические кольца', 'Резинки и невидимки для укладки и фиксации', 'Длина: 75 см (29.5″)', 'Съёмный — крепится к маленьким пучкам из своих волос'] },
+      fr: { desc: 'Un accessoire capillaire amovible unique pour une coiffure multicouche qui attire les regards. Deux longues tresses reliées par des anneaux métalliques, un laçage décoratif et des pointes roses contrastées pour un style fantasy. Il se fixe facilement sur de petits chignons faits avec vos propres cheveux — sans tresser d’extensions.',
+            inside: ['2 tresses principales + 2 petites tresses', 'Anneaux métalliques en plus', 'Élastiques et épingles pour coiffer et fixer', 'Longueur : 75 cm (29,5″)', 'Amovible — se fixe sur de petits chignons'] },
+      de: { desc: 'Ein einzigartiges, abnehmbares Haar-Accessoire für eine auffällige, vielschichtige Frisur. Zwei lange Zöpfe mit Metallringen, dekorativer Schnürung und kontrastierenden rosa Spitzen — ein Look im Fantasy-Stil. Wird einfach an kleinen Dutts aus dem eigenen Haar befestigt — ganz ohne Einflechten.',
+            inside: ['2 Hauptzöpfe + 2 kleine Zusatzzöpfe', 'Zusätzliche Metallringe', 'Haargummis und Haarnadeln zum Stylen und Fixieren', 'Länge: 75 cm (29,5″)', 'Abnehmbar — an kleinen Dutts befestigen'] },
+      es: { desc: 'Un accesorio capilar desmontable y único para un peinado de varias capas que llama la atención. Dos trenzas largas unidas con anillos metálicos, cordones decorativos y puntas rosas en contraste, con un estilo de fantasía. Se sujeta fácilmente a pequeños moños de tu propio pelo, sin trenzar extensiones.',
+            inside: ['2 trenzas principales + 2 trencitas adicionales', 'Anillos metálicos extra', 'Gomas y horquillas para peinar y fijar', 'Largo: 75 cm (29,5″)', 'Desmontable — se sujeta a pequeños moños'] }
+    }
+  },
+  {
+    id: 'de-micro-braids',
+    name: 'DE Micro Braids',
+    price: 430, old: 0, isNew: true,
+    stock: 'mto', weeks: '1–2',
+    type: 'DE', pcs: 0, weight: 0, cm: 0, inch: 0,
+    tags: ['de', 'braids'],
+    tryColors: { base: 'ash blonde', accent: 'soft beige' },
+    tryonRefs: ['mb-1', 'mb-6'],
+    photos: ['mb-1', 'mb-2', 'mb-3', 'mb-4', 'mb-5', 'mb-6'],
+    text: {
+      en: { desc: 'An exquisite set of double-ended micro braids, handmade with attention to every detail. Each DE braid has 6 ultra-thin ends for a delicate texture, beautiful volume and a multi-layered effect. Every set is made individually to your wishes — colour, length and volume.',
+            inside: ['Fully handmade', '6 ultra-thin ends in every DE braid', 'Colour and length chosen individually', 'Neat, even braiding', 'Made in about 10 days'] },
+      ru: { desc: 'Изысканный набор двойных микрокосичек (DE), выполненных вручную с особым вниманием к каждой детали. Одна DE-коса состоит из 6 тончайших кончиков, что создаёт деликатную текстуру, красивый объём и многослойный эффект в причёске. Каждый набор создаётся индивидуально с учётом ваших пожеланий, чтобы получить гармоничный цвет, желаемую длину и нужный объём.',
+            inside: ['Полностью ручная работа', '6 тончайших кончиков в каждой DE-косе', 'Индивидуальный подбор цвета и длины', 'Аккуратное и равномерное плетение', 'Изготовление около 10 дней'] },
+      fr: { desc: 'Un set raffiné de micro-tresses double extrémité, fait main avec soin. Chaque tresse DE compte 6 pointes ultra-fines pour une texture délicate, un beau volume et un effet multicouche. Chaque set est réalisé selon vos envies — couleur, longueur et volume.',
+            inside: ['Entièrement fait main', '6 pointes ultra-fines par tresse DE', 'Couleur et longueur sur mesure', 'Tressage soigné et régulier', 'Réalisation en 10 jours environ'] },
+      de: { desc: 'Ein edles Set doppelendiger Mikrozöpfe, mit viel Liebe zum Detail handgefertigt. Jeder DE-Zopf hat 6 hauchdünne Enden — für zarte Textur, schönes Volumen und einen vielschichtigen Effekt. Jedes Set wird individuell nach deinen Wünschen gefertigt: Farbe, Länge und Volumen.',
+            inside: ['Komplett handgemacht', '6 hauchdünne Enden pro DE-Zopf', 'Farbe und Länge individuell', 'Sauberes, gleichmäßiges Flechten', 'Fertigung in ca. 10 Tagen'] },
+      es: { desc: 'Un set exquisito de micro trenzas doble punta, hecho a mano con atención a cada detalle. Cada trenza DE tiene 6 puntas finísimas para una textura delicada, un bonito volumen y un efecto de capas. Cada set se hace a medida — color, largo y volumen.',
+            inside: ['Totalmente hecho a mano', '6 puntas finísimas en cada trenza DE', 'Color y largo a medida', 'Trenzado cuidadoso y uniforme', 'Se hace en unos 10 días'] }
+    }
   }
 ];
 

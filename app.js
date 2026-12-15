@@ -21,7 +21,7 @@ function heart(id,big){return `<button class="heart ${saved.has(id)?'on':''}" ar
 function stockLine(p){return p.stock==='in'?`<div class="stock in"><span class="dot"></span>${T('inS')}</div>`:`<div class="stock mto"><span class="dot"></span>${T('mtoW').replace('{w}',p.weeks||'')}</div>`}
 function off(p){return p.old?Math.round((1-p.price/p.old)*100):0}
 function card(p){const o=off(p);
- return `<div class="card" onclick="openP('${p.id}')"><div class="ph"><img loading="lazy" src="${img(p.photos[0],1)}" alt="${p.name}">${o?`<span class="tag">−${o}%</span>`:p.isNew?`<span class="tag new">NEW</span>`:''}${heart(p.id)}</div><h3>${p.name}</h3><div class="meta">${p.type} · ${p.pcs} pcs · ${p.cm} cm</div>${stockLine(p)}<div class="price">${money(p.price)}${p.old?`<s>${money(p.old)}</s>`:''}</div></div>`}
+ return `<div class="card" onclick="openP('${p.id}')"><div class="ph"><img loading="lazy" src="${img(p.photos[0],1)}" alt="${p.name}">${o?`<span class="tag">−${o}%</span>`:p.isNew?`<span class="tag new">NEW</span>`:''}${heart(p.id)}</div><h3>${p.name}</h3><div class="meta">${[p.type,p.pcs?p.pcs+' pcs':'',p.cm?p.cm+' cm':''].filter(Boolean).join(' · ')}</div>${stockLine(p)}<div class="price">${money(p.price)}${p.old?`<s>${money(p.old)}</s>`:''}</div></div>`}
 function renderGrid(){
  const list=PRODUCTS.filter(p=>F==='all'||(F==='instock'&&p.stock==='in')||(F==='mto'&&p.stock==='mto')||p.tags.includes(F));
  const soon=`<div class="soon"><svg width="40" height="50" viewBox="0 0 120 150" fill="none" stroke="#B8925A" stroke-width="3" stroke-linecap="round"><path d="M100 150C90 100 80 60 50 10"/><path d="M88 110c-14-4-22-14-24-26M82 88c12-6 18-16 18-28M73 66c-12-4-18-12-20-24"/></svg><b>${T('soonT')}</b>${T('soonP')}</div>`;
@@ -46,7 +46,7 @@ function renderP(){const p=cur,o=off(p);
   ${LANGS[L].c==='EUR'?`<div class="approx">${usd(p.price)} · ${T('approx')}</div>`:''}
   ${stockLine(p)}
   <div class="ship">✓ ${T('freeShip')}</div>
-  <div class="specs"><div><b>${p.pcs}</b><span>${T('pcs')}</span></div><div><b>${p.weight} g</b><span>${T('weight')}</span></div><div><b>${p.cm} cm</b><span>${T('length')}</span></div><div><b>${p.type}</b><span>${T('type')}</span></div></div>
+  <div class="specs"><div><b>${p.pcs||'—'}</b><span>${T('pcs')}</span></div><div><b>${p.weight?p.weight+' g':'—'}</b><span>${T('weight')}</span></div><div><b>${p.cm?p.cm+' cm':'—'}</b><span>${T('length')}</span></div><div><b>${p.type}</b><span>${T('type')}</span></div></div>
   ${p.colors?colorPicker(p):''}
   <button class="linkbtn" onclick="openLen()">📏 ${T('lenBtn').replace('60',p.cm)}</button>
   ${CONFIG.tryonUrl?`<button class="btn ghost wide" style="margin-top:14px" onclick="openTry()">${T('tryB')}</button>`:''}

@@ -10,7 +10,7 @@
  * Selfies are not stored anywhere.
  */
 const DEFAULT_MODELS = ['gemini-3-pro-image', 'gemini-3-pro-image-preview', 'gemini-3.1-flash-image'];
-const DEFAULT_ALLOWED = 'https://liliyaeva5259.github.io/craft-braids-shop/';
+const DEFAULT_ALLOWED = 'https://craftbraids.com/,https://www.craftbraids.com/,https://liliyaeva5259.github.io/craft-braids-shop/';
 
 function doGet() {
   return json_({ ok: true, service: 'craft.braids try-on' });
@@ -28,9 +28,10 @@ function doPost(e) {
     // --- validate ---
     const selfie = String(req.selfie || '');
     if (selfie.length < 1000 || selfie.length > 3000000) return json_({ ok: false, error: 'bad_photo' });
-    const allowed = props.getProperty('ALLOWED_PHOTO') || DEFAULT_ALLOWED;
+    const allowedList = (props.getProperty('ALLOWED_PHOTO') || DEFAULT_ALLOWED).split(',').map(s => s.trim()).filter(String);
+    const okUrl = u => /\.jpg$/.test(u) && allowedList.some(a => u.indexOf(a) === 0);
     const photoUrl = String(req.photo || '');
-    if (photoUrl.indexOf(allowed) !== 0 || !/\.jpg$/.test(photoUrl)) return json_({ ok: false, error: 'bad_product' });
+    if (!okUrl(photoUrl)) return json_({ ok: false, error: 'bad_product' });
     const base = clean_(req.base), accent = clean_(req.accent);
 
     // --- limits ---
@@ -44,7 +45,7 @@ function doPost(e) {
     // optional close-up of the set (same folder, listed by the site)
     let ref2B64 = null;
     const photo2 = String(req.photo2 || '');
-    if (photo2.indexOf(allowed) === 0 && /\.jpg$/.test(photo2)) {
+    if (okUrl(photo2)) {
       const r2 = UrlFetchApp.fetch(photo2, { muteHttpExceptions: true });
       if (r2.getResponseCode() === 200) ref2B64 = Utilities.base64Encode(r2.getBlob().getBytes());
     }
@@ -136,7 +137,7 @@ function testKey() {
 /** Debug: one real generation with the product photo, logs the raw answer. */
 function testTryon() {
   const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
-  const img = Utilities.base64Encode(UrlFetchApp.fetch(DEFAULT_ALLOWED + 'img/ff-1-s.jpg').getBlob().getBytes());
+  const img = Utilities.base64Encode(UrlFetchApp.fetch('https://liliyaeva5259.github.io/craft-braids-shop/img/ff-1-s.jpg').getBlob().getBytes());
   const body = { contents: [{ parts: [{ text: 'Change the colour of the braids to warm golden blonde with pink accent strands. Keep everything else identical.' }, { inline_data: { mime_type: 'image/jpeg', data: img } }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { imageSize: '2K' } } };
   const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + DEFAULT_MODELS[0] + ':generateContent', { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
   console.log(r.getResponseCode(), r.getContentText().replace(/"data":\s*"[^"]{100,}"/g, '"data":"<image>"').slice(0, 1500));

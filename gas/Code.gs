@@ -12,14 +12,18 @@
 const DEFAULT_MODELS = ['gemini-3-pro-image', 'gemini-3-pro-image-preview', 'gemini-3.1-flash-image'];
 const DEFAULT_ALLOWED = 'https://craftbraids.com/,https://www.craftbraids.com/,https://liliyaeva5259.github.io/craft-braids-shop/';
 
-function doGet() {
-  return json_({ ok: true, service: 'craft.braids try-on' });
+function doGet(e) {
+  const a = (e && e.parameter && e.parameter.action) || '';
+  if (a === 'products') return json_(publicProducts_());
+  return json_({ ok: true, service: 'craft.braids' });
 }
 
 function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents);
     if (req.action === 'order') return order_(req);
+    if (req.action === 'subscribe') return subscribe_(req);
+    if (String(req.action || '').indexOf('a_') === 0) return admin_(req);
     if (req.action !== 'tryon') return json_({ ok: false, error: 'bad_action' });
     const props = PropertiesService.getScriptProperties();
     const key = props.getProperty('GEMINI_API_KEY');
@@ -29,7 +33,7 @@ function doPost(e) {
     const selfie = String(req.selfie || '');
     if (selfie.length < 1000 || selfie.length > 3000000) return json_({ ok: false, error: 'bad_photo' });
     const allowedList = (props.getProperty('ALLOWED_PHOTO') || DEFAULT_ALLOWED).split(',').map(s => s.trim()).filter(String);
-    const okUrl = u => /\.jpg$/.test(u) && allowedList.some(a => u.indexOf(a) === 0);
+    const okUrl = u => (/\.jpg$/.test(u) && allowedList.some(a => u.indexOf(a) === 0)) || /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]{20,}(=w\d+)?$/.test(u);
     const photoUrl = String(req.photo || '');
     if (!okUrl(photoUrl)) return json_({ ok: false, error: 'bad_product' });
     const base = clean_(req.base), accent = clean_(req.accent);
@@ -143,29 +147,200 @@ function testTryon() {
   console.log(r.getResponseCode(), r.getContentText().replace(/"data":\s*"[^"]{100,}"/g, '"data":"<image>"').slice(0, 1500));
 }
 
-/** New order from the website → email to Daria (reply goes straight to the customer). */
-function order_(req) {
+
+/* ================================================================
+ * SHOP: products, photos, orders, subscribers, owner cabinet
+ * Script Properties (created by setupShop):
+ *   SHEET_ID   — Google Sheet «craft.braids — магазин»
+ *   FOLDER_ID  — Drive folder with product photos (public by link)
+ *   ADMIN_KEY  — secret key from Daria's personal cabinet link
+ * ================================================================ */
+const LANGS_ = ['en', 'ru', 'fr', 'de', 'es'];
+
+function sheet_(name) {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  return ss.getSheetByName(name);
+}
+
+/** Run ONCE from the editor: creates the sheet, photo folder, admin key and copies the current products from the site. */
+function setupShop() {
   const props = PropertiesService.getScriptProperties();
-  const to = props.getProperty('ORDER_EMAIL') || 'kdara4551@gmail.com';
+  if (!props.getProperty('SHEET_ID')) {
+    const ss = SpreadsheetApp.create('craft.braids — магазин (товары, заказы, подписки)');
+    const p = ss.getSheets()[0]; p.setName('Товары'); p.appendRow(['id', 'json', 'pos', 'hidden', 'updated']);
+    ss.insertSheet('Заказы').appendRow(['дата', 'номер', 'имя', 'email', 'сумма $', 'текст заказа']);
+    ss.insertSheet('Подписки').appendRow(['дата', 'email', 'язык']);
+    props.setProperty('SHEET_ID', ss.getId());
+  }
+  if (!props.getProperty('FOLDER_ID')) {
+    const f = DriveApp.createFolder('craft.braids — фото товаров');
+    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    props.setProperty('FOLDER_ID', f.getId());
+  }
+  if (!props.getProperty('ADMIN_KEY')) props.setProperty('ADMIN_KEY', Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8));
+  const sh = sheet_('Товары');
+  if (sh.getLastRow() < 2) {
+    const src = UrlFetchApp.fetch('https://craftbraids.com/products.js?v=' + Date.now()).getContentText();
+    const list = new Function('localStorage', 'window', src + ';return PRODUCTS;')({ getItem: function () { return null; } }, {});
+    list.forEach((p, i) => sh.appendRow([p.id, JSON.stringify(p), i + 1, '', new Date()]));
+  }
+  CacheService.getScriptCache().remove('P');
+  console.log('Sheet: https://docs.google.com/spreadsheets/d/' + props.getProperty('SHEET_ID'));
+  console.log('Cabinet link: https://craftbraids.com/admin.html#k=' + props.getProperty('ADMIN_KEY'));
+}
+
+function readProducts_() {
+  const sh = sheet_('Товары'), n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, 5).getValues().filter(r => r[0]).map((r, i) => {
+    const p = JSON.parse(r[1]); p.hidden = !!r[3]; p._pos = r[2] === '' || r[2] === null ? i + 1 : +r[2]; p._row = i + 2; return p;
+  }).sort((a, b) => a._pos - b._pos);
+}
+
+function publicProducts_() {
+  const cache = CacheService.getScriptCache(), c = cache.get('P');
+  if (c) return JSON.parse(c);
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('SHEET_ID')) return { ok: false, error: 'not_setup' };
+  const list = readProducts_().filter(p => !p.hidden).map(p => { delete p.hidden; delete p._pos; delete p._row; return p; });
+  const out = { ok: true, products: list, v: Date.now() };
+  try { cache.put('P', JSON.stringify(out), 600); } catch (e) {}
+  return out;
+}
+
+/* ---------- orders & subscribers (from the website) ---------- */
+function order_(req) {
   const cid = String(req.cid || 'anon').slice(0, 60);
   const cache = CacheService.getScriptCache(), k = 'O' + cid, n = +(cache.get(k) || 0);
   if (n >= 10) return json_({ ok: false, error: 'limit' });
   cache.put(k, String(n + 1), 21600);
-  const email = String(req.email || '').slice(0, 120);
-  const no = String(req.no || '').replace(/[^\w]/g, '').slice(0, 20);
-  const text = String(req.text || '').slice(0, 5000);
-  const total = +req.total || 0;
-  MailApp.sendEmail({
-    to: to,
-    replyTo: /^\S+@\S+\.\S+$/.test(email) ? email : undefined,
-    subject: '🛍 craft.braids — new order ' + no + ' · $' + total,
-    body: text + '\n\n— The customer is now being sent to PayPal. Check the PayPal payment with invoice number ' + no + ' before shipping.\nReply to this email to write to the customer.',
-    name: 'craft.braids shop'
-  });
+  if (!PropertiesService.getScriptProperties().getProperty('SHEET_ID')) return json_({ ok: false, error: 'not_setup' });
+  sheet_('Заказы').appendRow([new Date(), String(req.no || '').replace(/[^\w]/g, '').slice(0, 20), String(req.name || '').slice(0, 80),
+    String(req.email || '').slice(0, 120), +req.total || 0, String(req.text || '').slice(0, 5000)]);
   return json_({ ok: true });
 }
 
-/** Run once from the editor to allow sending order emails. */
-function testOrderEmail() {
-  MailApp.sendEmail(Session.getActiveUser().getEmail(), 'craft.braids — test order email', 'Order emails work.');
+function subscribe_(req) {
+  const email = String(req.email || '').trim().toLowerCase().slice(0, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json_({ ok: false, error: 'bad_email' });
+  const cache = CacheService.getScriptCache(), k = 'S' + String(req.cid || 'anon').slice(0, 60), n = +(cache.get(k) || 0);
+  if (n >= 5) return json_({ ok: false, error: 'limit' });
+  cache.put(k, String(n + 1), 21600);
+  const sh = sheet_('Подписки'), last = sh.getLastRow();
+  const have = last > 1 ? sh.getRange(2, 2, last - 1, 1).getValues().some(r => r[0] === email) : false;
+  if (!have) sh.appendRow([new Date(), email, String(req.lang || '').slice(0, 5)]);
+  return json_({ ok: true });
+}
+
+/* ---------- owner cabinet ---------- */
+function admin_(req) {
+  const key = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  if (!key || String(req.key || '') !== key) { Utilities.sleep(800); return json_({ ok: false, error: 'auth' }); }
+  const lock = LockService.getScriptLock();
+  switch (req.action) {
+    case 'a_ping': return json_({ ok: true });
+    case 'a_list': return json_({ ok: true, products: readProducts_().map(p => { delete p._row; return p; }) });
+    case 'a_upload': {
+      const b64 = String(req.data || '');
+      if (b64.length < 1000 || b64.length > 6000000) return json_({ ok: false, error: 'bad_photo' });
+      const folder = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('FOLDER_ID'));
+      const name = String(req.name || 'photo').replace(/[^\w\-]/g, '').slice(0, 60) + '-' + Date.now() + '.jpg';
+      const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', name));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return json_({ ok: true, url: 'https://lh3.googleusercontent.com/d/' + file.getId() });
+    }
+    case 'a_save': {
+      lock.waitLock(20000);
+      try {
+        const p = cleanProduct_(req.product || {}, !!req.translate);
+        const sh = sheet_('Товары'), all = readProducts_(), ex = all.find(x => x.id === p.id);
+        if (ex) {
+          if (req.hidden !== undefined) p.hidden = !!req.hidden; else p.hidden = ex.hidden;
+          sh.getRange(ex._row, 2, 1, 4).setValues([[JSON.stringify(stripMeta_(p)), ex._pos, p.hidden ? 'скрыт' : '', new Date()]]);
+        } else {
+          const pos = req.first ? Math.min.apply(null, all.map(x => x._pos).concat([1])) - 1 : all.length + 1;
+          sh.appendRow([p.id, JSON.stringify(stripMeta_(p)), pos, req.hidden ? 'скрыт' : '', new Date()]);
+        }
+        CacheService.getScriptCache().remove('P');
+        return json_({ ok: true, product: p });
+      } finally { lock.releaseLock(); }
+    }
+    case 'a_hide': case 'a_delete': {
+      lock.waitLock(20000);
+      try {
+        const sh = sheet_('Товары'), ex = readProducts_().find(x => x.id === req.id);
+        if (!ex) return json_({ ok: false, error: 'not_found' });
+        if (req.action === 'a_delete') sh.deleteRow(ex._row); else sh.getRange(ex._row, 4).setValue(req.hidden ? 'скрыт' : '');
+        CacheService.getScriptCache().remove('P');
+        return json_({ ok: true });
+      } finally { lock.releaseLock(); }
+    }
+    case 'a_order': {
+      lock.waitLock(20000);
+      try {
+        const ids = (req.ids || []).map(String), sh = sheet_('Товары');
+        readProducts_().forEach(p => { const i = ids.indexOf(p.id); sh.getRange(p._row, 3).setValue(i < 0 ? 999 : i + 1); });
+        CacheService.getScriptCache().remove('P');
+        return json_({ ok: true });
+      } finally { lock.releaseLock(); }
+    }
+    case 'a_orders': case 'a_subs': {
+      const sh = sheet_(req.action === 'a_orders' ? 'Заказы' : 'Подписки'), n = sh.getLastRow();
+      const rows = n > 1 ? sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues() : [];
+      return json_({ ok: true, rows: rows.reverse().slice(0, 300).map(r => r.map(v => v instanceof Date ? v.toISOString() : v)) });
+    }
+    case 'a_translate': {
+      const t = String(req.text || '').slice(0, 5000);
+      const out = {}; ['en', 'fr', 'de', 'es'].forEach(l => out[l] = tr_(t, l));
+      return json_({ ok: true, text: out });
+    }
+  }
+  return json_({ ok: false, error: 'bad_action' });
+}
+
+function stripMeta_(p) { const o = JSON.parse(JSON.stringify(p)); delete o.hidden; delete o._pos; delete o._row; return o; }
+function tr_(t, to) { if (!t) return ''; try { return LanguageApp.translate(t, '', to); } catch (e) { return t; } }
+function hasCyr_(t) { return /[а-яё]/i.test(t || ''); }
+
+/** Validates a product from the cabinet; with translate=true fills en/fr/de/es from the Russian text. */
+function cleanProduct_(p, translate) {
+  const num = (v, d) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : d; };
+  const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+  let name = str(p.name, 80).trim() || 'New set';
+  const nameRu = hasCyr_(name) ? name : str(p.nameRu, 80);
+  if (hasCyr_(name)) name = tr_(name, 'en');
+  const id = /^[a-z0-9-]{2,60}$/.test(p.id || '') ? p.id :
+    (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'set') + '-' + Utilities.getUuid().slice(0, 4);
+  const photos = (p.photos || []).map(String).filter(u => /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(u) || /^[a-z]{1,4}-\d{1,2}$/.test(u)).slice(0, 12);
+  const refs = (p.tryonRefs || []).map(String).filter(u => photos.indexOf(u) >= 0).slice(0, 2);
+  const tags = (p.tags || []).map(String).filter(t => ['de', 'braids', 'dreads', 'boho'].indexOf(t) >= 0);
+  const out = {
+    id: id, name: name, price: num(p.price, 0), old: num(p.old, 0), isNew: !!p.isNew,
+    stock: p.stock === 'mto' ? 'mto' : 'in', type: str(p.type, 20) || 'DE',
+    pcs: num(p.pcs, 0), weight: num(p.weight, 0), cm: num(p.cm, 0), inch: Math.round(num(p.cm, 0) / 2.54 * 2) / 2,
+    tags: tags, photos: photos, tryonRefs: refs.length ? refs : photos.slice(0, 2),
+    text: {}
+  };
+  if (out.stock === 'mto') out.weeks = str(p.weeks, 10) || '2–3';
+  if (nameRu) out.nameRu = nameRu;
+  // keep colour picker data of hand-made products untouched
+  ['colors', 'variantPhotos'].forEach(k => { if (p[k]) out[k] = p[k]; });
+  const src = p.text || {};
+  LANGS_.forEach(l => {
+    const t = src[l] || {};
+    out.text[l] = { desc: str(t.desc, 3000), inside: (t.inside || []).map(x => str(x, 200)).filter(String).slice(0, 15) };
+  });
+  if (translate && out.text.ru.desc) {
+    const block = out.text.ru.desc + '\n§§\n' + out.text.ru.inside.join('\n');
+    ['en', 'fr', 'de', 'es'].forEach(l => {
+      const t = tr_(block, l).split(/\n?\s*§§\s*\n?/);
+      out.text[l] = { desc: (t[0] || '').trim(), inside: (t[1] || '').split('\n').map(s => s.trim()).filter(String) };
+    });
+  }
+  if (!out.text.en.desc) out.text.en = out.text.ru;
+  const colorsRu = str(p.colorsRu, 120);
+  if (colorsRu) { out.colorsRu = colorsRu; const en = hasCyr_(colorsRu) ? tr_(colorsRu, 'en') : colorsRu; out.tryColors = { base: en.split(/,| with | and /)[0].trim(), accent: (en.split(/,| with | and /).slice(1).join(', ').trim() || 'matching') }; }
+  else if (p.tryColors) out.tryColors = p.tryColors;
+  else out.tryColors = { base: 'natural', accent: 'matching' };
+  return out;
 }

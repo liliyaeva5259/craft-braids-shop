@@ -109,5 +109,27 @@ async function runTry(){if(!tryImg)return;if(!$('#tryC').checked){$('#tryC').par
 const CN_en=(k,id)=>COLORS[k][id].name.en;
 
 
-function imgUrl(n){return location.href.split('#')[0].replace(/[^/]*$/,'')+'img/'+n+'.jpg'}
+function imgUrl(n){return /^https?:/.test(n)?n+'=w1000':location.href.split('#')[0].replace(/[^/]*$/,'')+'img/'+n+'.jpg'}
+// ===== Subscribe to new sets =====
+const SUBT={en:['New sets first','Leave your email — we’ll write when a new set is ready.','Your email','Subscribe','Thank you! You’re subscribed ✨','Please check the email'],
+ru:['Новинки первой','Оставь почту — напишем, когда появится новый набор.','Твой email','Подписаться','Спасибо! Ты подписана ✨','Проверь адрес почты'],
+fr:['Les nouveautés en premier','Laissez votre e-mail — nous vous écrirons dès qu’un nouveau set est prêt.','Votre e-mail','S’abonner','Merci ! Vous êtes abonnée ✨','Vérifiez l’adresse e-mail'],
+de:['Neue Sets zuerst','Hinterlasse deine E-Mail — wir schreiben dir, sobald ein neues Set fertig ist.','Deine E-Mail','Abonnieren','Danke! Du bist angemeldet ✨','Bitte E-Mail prüfen'],
+es:['Novedades primero','Deja tu email — te escribiremos cuando haya un set nuevo.','Tu email','Suscribirme','¡Gracias! Ya estás suscrita ✨','Revisa el email']};
+function renderSub(){let b=document.getElementById('subBox');const ft=document.querySelector('#p-home footer')||document.querySelector('footer');if(!ft||!CONFIG.tryonUrl)return;
+ if(!b){b=document.createElement('div');b.id='subBox';b.style.cssText='margin:26px 16px 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center';ft.parentNode.insertBefore(b,ft)}
+ const t=SUBT[L]||SUBT.en;b.innerHTML=ls.get('subscribed',false)?`<b style="font-family:var(--serif);font-size:22px">${t[4]}</b>`:`<b style="font-family:var(--serif);font-size:24px;font-weight:600">${t[0]}</b><p style="font-size:13px;color:var(--muted);margin:6px 0 12px">${t[1]}</p><form onsubmit="doSub(event)" style="display:flex;gap:8px"><input id="subEmail" type="email" required placeholder="${t[2]}" style="flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:23px;padding:0 16px;font:15px var(--sans,Manrope),sans-serif"><button class="btn" style="height:46px;padding:0 18px">${t[3]}</button></form>`}
+function doSub(e){e.preventDefault();const t=SUBT[L]||SUBT.en,em=$('#subEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast(t[5]);return}
+ ls.set('subscribed',true);renderSub();fetch(CONFIG.tryonUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'subscribe',email:em,lang:L,cid:clientId()})}).catch(()=>{})}
+const _rA=renderAll;renderAll=function(){_rA();try{renderSub()}catch(e){}};
+
 renderAll();route();
+
+// ===== Fresh product list from the owner cabinet =====
+function loadRemote(){if(!CONFIG.tryonUrl)return;fetch(CONFIG.tryonUrl+'?action=products&t='+Math.floor(Date.now()/60000)).then(r=>r.json()).then(j=>{
+ if(!j||!j.ok||!Array.isArray(j.products)||!j.products.length)return;
+ const s=JSON.stringify(j.products);if(s===JSON.stringify(PRODUCTS))return;
+ ls.set('remoteP',j.products);PRODUCTS.splice(0,PRODUCTS.length,...j.products);
+ const busy=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+ if(!busy){renderAll();route()}}).catch(()=>{})}
+loadRemote();

@@ -223,3 +223,6 @@ const GUIDE = {
   schemeImage: '',   // e.g. 'img/scheme.png'
   sections: []       // [{ id:'install', title:{en,ru,...}, items:{en:[...], ru:[...]} }, ...]
 };
+
+// Latest list from the owner cabinet (saved on the last visit) — shown instantly, then refreshed from the server
+try { const c = JSON.parse(localStorage.getItem('cbs_remoteP') || 'null'); if (c && c.length) PRODUCTS.splice(0, PRODUCTS.length, ...c); } catch (e) {}

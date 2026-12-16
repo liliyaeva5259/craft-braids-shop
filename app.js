@@ -12,7 +12,7 @@ function T(k){return I[L][k]!==undefined?I[L][k]:I.en[k]}
 function PT(p,k){return (p.text[L]&&p.text[L][k])||p.text.en[k]}
 function money(usd){return LANGS[L].c==='EUR'?'≈ €'+Math.round(usd*CONFIG.eurRate).toLocaleString('de-DE'):'$'+usd.toLocaleString('en-US')}
 function usd(v){return '$'+v.toLocaleString('en-US')}
-const img=(n,s)=>`img/${n}${s?'-s':''}.jpg`;
+const img=(n,s)=>/^https?:/.test(n)?n+(s?'=w500':'=w1200'):`img/${n}${s?'-s':''}.jpg`;
 function save(){ls.set('cart',cart);ls.set('saved',[...saved]);}
 
 // ===== render =====

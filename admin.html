@@ -88,14 +88,15 @@ textarea.in{height:auto;min-height:110px;padding:12px 14px;line-height:1.5;resiz
 </div>
 <div class="bar" id="bar" hidden><div class="in2"><button class="btn ghost" id="bDraft">Черновик</button><button class="btn" id="bPub">Опубликовать</button></div></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="vfile" accept="video/*" hidden>
 <div class="toast" id="toast"></div>
-<script src="products.js?v=13"></script>
+<script src="products.js?v=14"></script>
 <script>
 const API = CONFIG.tryonUrl;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (n, s) => /^https?:/.test(n) ? n + (s ? '=w300' : '=w1000') : `img/${n}${s ? '-s' : ''}.jpg`;
-const TAGS = [['de', 'DE наборы'], ['braids', 'Косы'], ['dreads', 'Дреды'], ['boho', 'Бохо']];
+const TAGS = [['de', 'DE наборы'], ['braids', 'Косы'], ['dreads', 'Дреды'], ['boho', 'Бохо'], ['acc', 'Съёмные аксессуары']];
 let KEY = '', LIST = [], view = 'list', ed = null, dirtyText = false, uploading = 0;
 
 function toast(t, ms) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms || 2600); }
@@ -170,6 +171,9 @@ function renderEdit() {
   <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:700">Фото <span style="font-weight:500;color:var(--muted)">· первое — главное в каталоге, до 12 шт.</span></span>
     <div class="pics" id="pics"></div>
     <span class="muted">◀ — сдвинуть левее (на первое место = главное) · ✦ — фото для ИИ-примерки (лучше набор без модели) · ✕ — убрать</span></div>
+  <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:700">Видео <span style="font-weight:500;color:var(--muted)">· до 4 шт., на сайте после фото</span></span>
+    <div class="pics" id="vids"></div>
+    <span class="muted" id="vnote">Короткие видео до 1 минуты загружаются быстрее. После загрузки Google ещё пару минут готовит видео к показу.</span></div>
   <label class="f">Название <small>можно по-русски — переведём на английский</small><input class="in" id="fName" value="${esc(p.nameRu || p.name || '')}" placeholder="Например: Forest Fairy Boho Set"></label>
   <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:700">Раздел</span><div class="chips" id="fTags">${TAGS.map(([k, n]) => `<button type="button" class="chip ${(p.tags || []).includes(k) ? 'on' : ''}" data-k="${k}">${n}</button>`).join('')}</div></div>
   <div class="g2"><label class="f">Цена, $<input class="in" id="fPrice" inputmode="decimal" value="${esc(p.price)}"></label><label class="f">Скидка, %<input class="in" id="fDisc" inputmode="numeric" placeholder="0" value="${esc(p._disc)}"></label></div>
@@ -183,7 +187,7 @@ function renderEdit() {
   <label class="toggle"><input type="checkbox" id="fNew" ${p.isNew ? 'checked' : ''}> Метка «NEW» на карточке</label>
   ${p.colors ? '<div class="tip">У этого набора есть выбор «основной цвет + акценты» — он сохранится как есть.</div>' : ''}
   ${p.id ? `<button class="danger" onclick="delP()">Удалить товар навсегда</button>` : ''}`;
-  renderPics();
+  renderPics(); renderVids();
   $('#main').oninput = e => { p._dirty = true; if (e.target.id === 'fDesc' || e.target.id === 'fInside') dirtyText = true; };
   $('#fTags').onclick = e => { const b = e.target.closest('.chip'); if (b) { b.classList.toggle('on'); p._dirty = true; } };
   $('#fStock').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#fStock').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('#fWeeksBox').hidden = b.dataset.s !== 'mto'; p._dirty = true; };
@@ -193,6 +197,31 @@ function renderPics() {
   $('#pics').innerHTML = p.photos.map((n, i) => `<div class="pic ${i ? '' : 'main'}"><img src="${img(n, 1)}" alt="">${i ? '' : '<span class="lab">главное</span>'}${refs.includes(n) ? '<span class="try">✦</span>' : ''}<div class="pb"><button onclick="mvPic(${i})" ${i ? '' : 'disabled'}>◀</button><button onclick="tryPic(${i})">✦</button><button onclick="rmPic(${i})">✕</button></div></div>`).join('')
     + Array.from({ length: uploading }, () => '<div class="pic up"><span class="spin"></span></div>').join('')
     + (p.photos.length + uploading < 12 ? '<button class="add" onclick="$(\'#file\').click()"><span>+</span>Добавить</button>' : '');
+}
+function renderVids() {
+  const v = ed.videos || [];
+  $('#vids').innerHTML = v.map((id, i) => `<div class="pic"><img src="https://drive.google.com/thumbnail?id=${id}&sz=w300" alt="" onerror="this.style.visibility='hidden'"><span class="lab" style="background:var(--terra)">▶ видео</span><div class="pb"><button onclick="window.open('https://drive.google.com/file/d/${id}/preview','_blank')">▶</button><button onclick="rmVid(${i})">✕</button></div></div>`).join('')
+    + (vUp ? `<div class="pic up" style="flex-direction:column;gap:6px"><span class="spin"></span><b id="vpct">${vUp}</b></div>` : '')
+    + (v.length < 4 && !vUp ? '<button class="add" onclick="$(\'#vfile\').click()"><span>+</span>Видео</button>' : '');
+}
+function rmVid(i) { ed.videos.splice(i, 1); ed._dirty = true; renderVids(); }
+let vUp = '';
+async function uploadVideo(f) {
+  if (f.size > 400 * 1024 * 1024) return toast('Видео больше 400 МБ — обрежь его покороче');
+  vUp = '0%'; renderVids();
+  try {
+    const st = await api('a_vstart', { size: f.size, mime: f.type || 'video/mp4' });
+    let pos = 0, res;
+    while (pos < f.size) {
+      const part = f.slice(pos, pos + st.chunk), buf = new Uint8Array(await part.arrayBuffer());
+      let bin = ''; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+      res = await api('a_vchunk', { uid: st.uid, start: pos, data: btoa(bin) });
+      pos += buf.length; vUp = Math.min(99, Math.round(pos / f.size * 100)) + '%'; const el = $('#vpct'); if (el) el.textContent = vUp;
+    }
+    if (!res || !res.done) throw new Error('не дозагрузилось');
+    ed.videos = (ed.videos || []).concat(res.id); ed._dirty = true; toast('Видео загружено ✨');
+  } catch (e) { toast('Видео не загрузилось: ' + e.message, 4000); }
+  vUp = ''; renderVids();
 }
 function mvPic(i) { const a = ed.photos; [a[i - 1], a[i]] = [a[i], a[i - 1]]; ed._dirty = true; renderPics(); }
 function rmPic(i) { const n = ed.photos.splice(i, 1)[0]; ed.tryonRefs = (ed.tryonRefs || []).filter(x => x !== n); ed._dirty = true; renderPics(); }
@@ -213,6 +242,7 @@ $('#file').onchange = async e => {
     uploading--; renderPics();
   }
 };
+$('#vfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) uploadVideo(f); };
 async function shrink(file) {
   let bmp;
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
@@ -243,7 +273,7 @@ function collect() {
   return out;
 }
 async function save(hidden) {
-  if (uploading) return toast('Подожди, фото ещё загружаются…');
+  if (uploading || vUp) return toast('Подожди, фото или видео ещё загружаются…');
   const p = collect();
   if (!p.name) return toast('Напиши название');
   if (!p.price) return toast('Укажи цену');

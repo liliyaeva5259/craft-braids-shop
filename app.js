@@ -16,12 +16,12 @@ const img=(n,s)=>/^https?:/.test(n)?n+(s?'=w500':'=w1200'):`img/${n}${s?'-s':''}
 function save(){ls.set('cart',cart);ls.set('saved',[...saved]);}
 
 // ===== render =====
-const FILTERS=['all','instock','mto','de','braids','dreads','boho'];
+const FILTERS=['all','instock','mto','de','braids','dreads','boho','acc'];
 function heart(id,big){return `<button class="heart ${saved.has(id)?'on':''}" aria-label="Save" onclick="event.stopPropagation();toggleSave('${id}')"><svg width="${big?20:16}" height="${big?20:16}" viewBox="0 0 24 24" fill="none" stroke="#3A3029" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>`}
 function stockLine(p){return p.stock==='in'?`<div class="stock in"><span class="dot"></span>${T('inS')}</div>`:`<div class="stock mto"><span class="dot"></span>${T('mtoW').replace('{w}',p.weeks||'')}</div>`}
 function off(p){return p.old?Math.round((1-p.price/p.old)*100):0}
 function card(p){const o=off(p);
- return `<div class="card" onclick="openP('${p.id}')"><div class="ph"><img loading="lazy" src="${img(p.photos[0],1)}" alt="${p.name}">${o?`<span class="tag">−${o}%</span>`:p.isNew?`<span class="tag new">NEW</span>`:''}${heart(p.id)}</div><h3>${p.name}</h3><div class="meta">${[p.type,p.pcs?p.pcs+' pcs':'',p.cm?p.cm+' cm':''].filter(Boolean).join(' · ')}</div>${stockLine(p)}<div class="price">${money(p.price)}${p.old?`<s>${money(p.old)}</s>`:''}</div></div>`}
+ return `<div class="card" onclick="openP('${p.id}')"><div class="ph"><img loading="lazy" src="${img(p.photos[0],1)}" alt="${p.name}">${o?`<span class="tag">−${o}%</span>`:p.isNew?`<span class="tag new">NEW</span>`:''}${(p.videos||[]).length?'<span class="vbadge">▶</span>':''}${heart(p.id)}</div><h3>${p.name}</h3><div class="meta">${[p.type,p.pcs?p.pcs+' pcs':'',p.cm?p.cm+' cm':''].filter(Boolean).join(' · ')}</div>${stockLine(p)}<div class="price">${money(p.price)}${p.old?`<s>${money(p.old)}</s>`:''}</div></div>`}
 function renderGrid(){
  const list=PRODUCTS.filter(p=>F==='all'||(F==='instock'&&p.stock==='in')||(F==='mto'&&p.stock==='mto')||p.tags.includes(F));
  const soon=`<div class="soon"><svg width="40" height="50" viewBox="0 0 120 150" fill="none" stroke="#B8925A" stroke-width="3" stroke-linecap="round"><path d="M100 150C90 100 80 60 50 10"/><path d="M88 110c-14-4-22-14-24-26M82 88c12-6 18-16 18-28M73 66c-12-4-18-12-20-24"/></svg><b>${T('soonT')}</b>${T('soonP')}</div>`;
@@ -38,7 +38,7 @@ function openP(id){location.hash='#/set/'+id}
 function renderP(){const p=cur,o=off(p);
  $('#p-product').innerHTML=`
  <button class="back" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>${T('back')}</button>
- <div class="gal"><div class="slides" id="slides" onscroll="dotsUpd()">${curPhotos().map((n,i)=>`<div onclick="zoom('${n}')"><img ${i?'loading="lazy"':''} src="${img(n)}" alt="${p.name} — ${i+1}"></div>`).join('')}</div><span class="count" id="cnt">1 / ${curPhotos().length}</span>${heart(p.id,1)}<div class="dots" id="dots">${curPhotos().map((v,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>
+ <div class="gal"><div class="slides" id="slides" onscroll="dotsUpd()">${curPhotos().map((n,i)=>`<div onclick="zoom('${n}')"><img ${i?'loading="lazy"':''} src="${img(n)}" alt="${p.name} — ${i+1}"></div>`).join('')}${(p.videos||[]).map(v=>`<div class="vs" onclick="playV('${v}')"><img loading="lazy" src="https://drive.google.com/thumbnail?id=${v}&sz=w1000" alt="${p.name} — video" onerror="this.style.visibility='hidden'"><span class="play">▶</span></div>`).join('')}</div><span class="count" id="cnt">1 / ${galN()}</span>${heart(p.id,1)}<div class="dots" id="dots">${Array.from({length:galN()},(v,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>
  <div class="pinfo">
   ${p.isNew?'<div class="eyebrow">NEW</div>':''}
   <h1>${p.name}</h1>
@@ -67,8 +67,10 @@ function colorPicker(p){const c=p.colors;
  <div class="preview"><div class="pv">${strands(sel.base,sel.accent)}</div><div class="pt"><b>${T('yourSet')}</b>${isPhotoCombo()?T('photoSame'):T('photoIs').replace('{c}',comboName(c.photo.base,c.photo.accent).toLowerCase())}</div></div>`}
 function setC(k,id){sel[k]=id;const y=scrollY;renderP();scrollTo(0,y)}
 function upd(){$('#qv').textContent=qty;$('#tot').textContent=money(cur.price*qty);$('#p4').textContent=T('p4').replace('{p}',money(Math.round(cur.price*qty/4)))}
-function dotsUpd(){const s=$('#slides');const i=Math.round(s.scrollLeft/s.clientWidth);document.querySelectorAll('#dots i').forEach((d,j)=>d.classList.toggle('on',j===i));$('#cnt').textContent=(i+1)+' / '+curPhotos().length}
-function zoom(n){$('#zoomImg').src=img(n);$('#zoom').classList.add('on')}
+function dotsUpd(){const s=$('#slides');const i=Math.round(s.scrollLeft/s.clientWidth);document.querySelectorAll('#dots i').forEach((d,j)=>d.classList.toggle('on',j===i));$('#cnt').textContent=(i+1)+' / '+galN()}
+function galN(){return curPhotos().length+((cur&&cur.videos)||[]).length}
+function playV(id){const z=$('#zoom');let f=$('#zoomVid');if(!f){f=document.createElement('iframe');f.id='zoomVid';f.allow='autoplay; fullscreen';f.setAttribute('allowfullscreen','');z.appendChild(f)}$('#zoomImg').style.display='none';f.style.display='block';f.src='https://drive.google.com/file/d/'+id+'/preview';z.classList.add('on')}
+function zoom(n){const f=$('#zoomVid');if(f){f.src='about:blank';f.style.display='none'}$('#zoomImg').style.display='';$('#zoomImg').src=img(n);$('#zoom').classList.add('on')}
 function addCart(){const c=cart.find(x=>x.id===cur.id&&x.base===sel.base&&x.accent===sel.accent);c?c.q+=qty:cart.push({id:cur.id,q:qty,base:sel.base,accent:sel.accent});save();badges();renderCart();toast('✓ '+T('added'));}
 
 // ===== cart =====

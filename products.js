@@ -161,7 +161,7 @@ const PRODUCTS = [
     price: 140, old: 0, isNew: true,
     stock: 'in',
     type: 'Clip-on', pcs: 4, weight: 0, cm: 75, inch: 29.5,
-    tags: ['braids', 'boho'],
+    tags: ['acc', 'braids'],
     tryColors: { base: 'honey brown', accent: 'pink tips and metal rings' },
     tryonRefs: ['lr-1', 'lr-6'],
     photos: ['lr-1', 'lr-2', 'lr-3', 'lr-4', 'lr-5', 'lr-6', 'lr-7'],

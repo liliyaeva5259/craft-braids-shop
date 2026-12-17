@@ -249,6 +249,36 @@ function admin_(req) {
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
       return json_({ ok: true, url: 'https://lh3.googleusercontent.com/d/' + file.getId() });
     }
+    case 'a_vstart': {
+      const size = +req.size || 0, mime = /^video\/[\w.+-]+$/.test(req.mime || '') ? req.mime : 'video/mp4';
+      if (size < 1000 || size > 400 * 1024 * 1024) return json_({ ok: false, error: 'bad_size' });
+      const ext = (mime.split('/')[1] || 'mp4').replace('quicktime', 'mov');
+      const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', {
+        method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
+        headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
+        payload: JSON.stringify({ name: 'video-' + Date.now() + '.' + ext, parents: [PropertiesService.getScriptProperties().getProperty('FOLDER_ID')] })
+      });
+      const h = r.getAllHeaders(), loc = h.Location || h.location;
+      if (!loc) return json_({ ok: false, error: 'start_' + r.getResponseCode() });
+      const uid = Utilities.getUuid();
+      CacheService.getScriptCache().put('V' + uid, JSON.stringify({ loc: loc, size: size }), 21600);
+      return json_({ ok: true, uid: uid, chunk: 4 * 1024 * 1024 });
+    }
+    case 'a_vchunk': {
+      const s = JSON.parse(CacheService.getScriptCache().get('V' + req.uid) || 'null');
+      if (!s) return json_({ ok: false, error: 'expired' });
+      const bytes = Utilities.base64Decode(String(req.data || '')), start = +req.start || 0, end = start + bytes.length - 1;
+      const r = UrlFetchApp.fetch(s.loc, { method: 'put', payload: bytes, muteHttpExceptions: true, headers: { 'Content-Range': 'bytes ' + start + '-' + end + '/' + s.size } });
+      const code = r.getResponseCode();
+      if (code === 308) return json_({ ok: true, done: false });
+      if (code === 200 || code === 201) {
+        const id = JSON.parse(r.getContentText()).id;
+        DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        CacheService.getScriptCache().remove('V' + req.uid);
+        return json_({ ok: true, done: true, id: id });
+      }
+      return json_({ ok: false, error: 'chunk_' + code + ':' + r.getContentText().slice(0, 120) });
+    }
     case 'a_save': {
       lock.waitLock(20000);
       try {
@@ -313,12 +343,13 @@ function cleanProduct_(p, translate) {
     (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'set') + '-' + Utilities.getUuid().slice(0, 4);
   const photos = (p.photos || []).map(String).filter(u => /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(u) || /^[a-z]{1,4}-\d{1,2}$/.test(u)).slice(0, 12);
   const refs = (p.tryonRefs || []).map(String).filter(u => photos.indexOf(u) >= 0).slice(0, 2);
-  const tags = (p.tags || []).map(String).filter(t => ['de', 'braids', 'dreads', 'boho'].indexOf(t) >= 0);
+  const tags = (p.tags || []).map(String).filter(t => ['de', 'braids', 'dreads', 'boho', 'acc'].indexOf(t) >= 0);
   const out = {
     id: id, name: name, price: num(p.price, 0), old: num(p.old, 0), isNew: !!p.isNew,
     stock: p.stock === 'mto' ? 'mto' : 'in', type: str(p.type, 20) || 'DE',
     pcs: num(p.pcs, 0), weight: num(p.weight, 0), cm: num(p.cm, 0), inch: Math.round(num(p.cm, 0) / 2.54 * 2) / 2,
     tags: tags, photos: photos, tryonRefs: refs.length ? refs : photos.slice(0, 2),
+    videos: (p.videos || []).map(String).filter(v => /^[\w-]{20,80}$/.test(v)).slice(0, 4),
     text: {}
   };
   if (out.stock === 'mto') out.weeks = str(p.weeks, 10) || '2–3';

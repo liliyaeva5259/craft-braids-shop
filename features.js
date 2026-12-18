@@ -115,6 +115,14 @@ function imgUrl(n){return /^https?:/.test(n)?n+'=w1000':location.href.split('#')
 Object.assign(I.en,{acc:'Accessories'});Object.assign(I.ru,{acc:'Аксессуары'});Object.assign(I.fr,{acc:'Accessoires'});Object.assign(I.de,{acc:'Accessoires'});Object.assign(I.es,{acc:'Accesorios'});
 (function(){const st=document.createElement('style');st.textContent=`.slides .vs{position:relative;background:#2b2420}.slides .vs .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--terra,#9E5034);font-size:26px;display:flex;align-items:center;justify-content:center;padding-left:5px;box-shadow:0 4px 18px rgba(0,0,0,.25)}#zoomVid{display:none;width:min(94vw,560px);height:min(80vh,820px);border:0;border-radius:14px;background:#000}.card .ph{position:relative}.vbadge{position:absolute;left:8px;bottom:8px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--terra,#9E5034);font-size:11px;display:flex;align-items:center;justify-content:center;padding-left:2px}`;document.head.appendChild(st)})();
 document.getElementById('zoom')&&document.getElementById('zoom').addEventListener('click',()=>{const f=document.getElementById('zoomVid');if(f){f.src='about:blank'}});
+
+// ===== Quantity tiers (added 18.12) =====
+Object.assign(I.en,{tierH:'How many pieces',tierFull:'Full set',pcsS:'pcs',perPc:'/pc',from:'from'});
+Object.assign(I.ru,{tierH:'Сколько штук',tierFull:'Весь комплект',pcsS:'шт',perPc:'/шт',from:'от'});
+Object.assign(I.fr,{tierH:'Combien de pièces',tierFull:'Set complet',pcsS:'pcs',perPc:'/pc',from:'dès'});
+Object.assign(I.de,{tierH:'Wie viele Stück',tierFull:'Komplettes Set',pcsS:'Stk',perPc:'/Stk',from:'ab'});
+Object.assign(I.es,{tierH:'¿Cuántas piezas?',tierFull:'Set completo',pcsS:'pzs',perPc:'/pz',from:'desde'});
+(function(){const st=document.createElement('style');st.textContent=`.tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tier{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.tier b{font-size:14px}.tier span{font-size:15px;font-weight:700;color:var(--terra,#9E5034)}.tier small{font-size:11px;color:var(--muted)}.tier.on{border-color:var(--sage,#56664A);box-shadow:0 0 0 1.5px var(--sage,#56664A) inset;background:var(--sage2,#E4EADB)}`;document.head.appendChild(st)})();
 // ===== Subscribe to new sets =====
 const SUBT={en:['New sets first','Leave your email — we’ll write when a new set is ready.','Your email','Subscribe','Thank you! You’re subscribed ✨','Please check the email'],
 ru:['Новинки первой','Оставь почту — напишем, когда появится новый набор.','Твой email','Подписаться','Спасибо! Ты подписана ✨','Проверь адрес почты'],

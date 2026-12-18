@@ -54,7 +54,7 @@ function renderP(){const p=cur,o=off(p);
   <div class="specs"><div><b>${p.pcs||'—'}</b><span>${T('pcs')}</span></div><div><b>${p.weight?p.weight+' g':'—'}</b><span>${T('weight')}</span></div><div><b>${p.cm?p.cm+' cm':'—'}</b><span>${T('length')}</span></div><div><b>${p.type}</b><span>${T('type')}</span></div></div>
   ${p.colors?colorPicker(p):''}
   ${tiersOf(p)?tierBox(p):''}
-  <button class="linkbtn" onclick="openLen()">📏 ${T('lenBtn').replace('60',p.cm)}</button>
+  ${p.cm?`<button class="linkbtn" onclick="openLen()">📏 ${T('lenBtn').replace('60',p.cm)}</button>`:''}
   ${CONFIG.tryonUrl?`<button class="btn ghost wide" style="margin-top:14px" onclick="openTry()">${T('tryB')}</button>`:''}
   <div class="opt"><h4>${T('qty')}</h4><div class="qty"><button onclick="qty=Math.max(1,qty-1);upd()">−</button><b id="qv">${qty}</b><button onclick="qty++;upd()">+</button></div></div>
   <div class="paypal4"><b style="color:#003087;font-style:italic">Pay<span style="color:#009CDE">Pal</span></b> <span id="p4">${T('p4').replace('{p}',money(Math.round(p.price*qty/4)))}</span></div>

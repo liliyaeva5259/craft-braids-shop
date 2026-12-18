@@ -350,6 +350,7 @@ function cleanProduct_(p, translate) {
     pcs: num(p.pcs, 0), weight: num(p.weight, 0), cm: num(p.cm, 0), inch: Math.round(num(p.cm, 0) / 2.54 * 2) / 2,
     tags: tags, photos: photos, tryonRefs: refs.length ? refs : photos.slice(0, 2),
     videos: (p.videos || []).map(String).filter(v => /^[\w-]{20,80}$/.test(v)).slice(0, 4),
+    tiers: (p.tiers || []).map(t => ({ q: Math.round(num(t.q, 0)), p: num(t.p, 0) })).filter(t => t.q > 0 && t.p > 0).sort((a, b) => a.q - b.q).slice(0, 8),
     text: {}
   };
   if (out.stock === 'mto') out.weeks = str(p.weeks, 10) || '2–3';
